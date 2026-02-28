@@ -1,0 +1,138 @@
+﻿<UserControl x:Class="BookingApp.WPF.Desktop.Views.TourRequestsTabControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d"
+             Background="White"
+             d:DesignHeight="800" d:DesignWidth="1200">
+
+    <UserControl.Resources>
+        <!-- Efekat senke za floating dugmad -->
+        <DropShadowEffect x:Key="FloatingShadow" BlurRadius="15" ShadowDepth="3" Opacity="0.3"/>
+
+        <!-- Stil za tab header -->
+        <Style TargetType="TabItem">
+            <Setter Property="Header" Value="{Binding}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Padding" Value="20,10"/>
+            <Setter Property="Margin" Value="2,0"/>
+            <Setter Property="Background" Value="#F5F5F5"/>
+            <Setter Property="BorderBrush" Value="#DDDDDD"/>
+            <Setter Property="BorderThickness" Value="1,1,1,0"/>
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#F8BBD9"/>
+                    <Setter Property="Foreground" Value="Black"/>
+                    <Setter Property="FontWeight" Value="Bold"/>
+                    <Setter Property="BorderBrush" Value="#F8BBD9"/>
+                    <Setter Property="BorderThickness" Value="1,1,1,0"/>
+                </Trigger>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#FCE4EC"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Stil za floating dugmad -->
+        <Style x:Key="FloatingButton" TargetType="Button">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                CornerRadius="35"
+                                Padding="19">
+                            <ContentPresenter HorizontalAlignment="Center" 
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#F8BBD9"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Background" Value="#FCE4EC"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header sekcija -->
+        <Border Grid.Row="0" Background="#F8BBD9" Padding="20,15" Margin="0,0,0,10" CornerRadius="10,10,0,0">
+            <StackPanel>
+                <TextBlock Text="UPRAVLJANJE ZAHTEVIMA ZA TURE" FontSize="24" FontWeight="Bold" 
+                          Foreground="Black" HorizontalAlignment="Center" Margin="0,0,0,5"/>
+                <TextBlock Text="Pregledajte zahteve, analizirajte statistike i upravljajte kompleksnim turama" 
+                          FontSize="14" Foreground="Black" HorizontalAlignment="Center" Opacity="0.8"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Tab kontrola -->
+        <TabControl Grid.Row="1" Background="White" BorderBrush="#DDDDDD" BorderThickness="1,0,1,1">
+            <!-- Tab 1: Svi zahtevi -->
+            <TabItem Header="Zahtevi za ture">
+                <ContentPresenter x:Name="AllRequestsContent"/>
+            </TabItem>
+            <!-- Tab 2: Statistika -->
+            <TabItem Header="Statistika zahteva">
+                <ContentPresenter x:Name="StatisticsContent"/>
+            </TabItem>
+            <!-- Tab 3: Kompleksne ture -->
+            <TabItem Header="Zahtevi za složene ture">
+                <ContentPresenter x:Name="ComplexToursContent"/>
+            </TabItem>
+        </TabControl>
+
+        <!-- FLOATING PDF DUGME - desno gore -->
+        <Border Grid.Row="1" 
+                HorizontalAlignment="Right" 
+                VerticalAlignment="Top" 
+                Margin="0,20,20,0"
+                Background="White"
+                CornerRadius="35"
+                BorderBrush="#E0E0E0"
+                BorderThickness="2"
+                Effect="{StaticResource FloatingShadow}"
+                Panel.ZIndex="999">
+            <Button Command="{Binding GeneratePDFReportCommand}" 
+                    Style="{StaticResource FloatingButton}"
+                    Width="70" Height="70"
+                    ToolTip="Generiši PDF izveštaj o statistici zahteva">
+                <Image Source="pack://application:,,,/Resources/Icons/PdfGuide.png" 
+                       Width="32" Height="32"/>
+            </Button>
+        </Border>
+
+        <!-- FLOATING TUTORIAL DUGME - desno ispod PDF dugmeta -->
+        <Border Grid.Row="1" 
+                HorizontalAlignment="Right" 
+                VerticalAlignment="Top" 
+                Margin="0,100,20,0"
+                Background="White"
+                CornerRadius="35"
+                BorderBrush="#E0E0E0"
+                BorderThickness="2"
+                Effect="{StaticResource FloatingShadow}"
+                Panel.ZIndex="999">
+            <Button Command="{Binding ShowTutorialCommand}" 
+                    Style="{StaticResource FloatingButton}"
+                    Width="70" Height="70"
+                    ToolTip="Prikaži tutorial za upravljanje zahtevima">
+                <Image Source="pack://application:,,,/Resources/Icons/Tutorial.png" 
+                       Width="32" Height="32"/>
+            </Button>
+        </Border>
+    </Grid>
+</UserControl>

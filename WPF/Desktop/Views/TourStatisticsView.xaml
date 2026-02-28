@@ -1,0 +1,777 @@
+﻿<UserControl x:Class="BookingApp.WPF.Desktop.Views.TourStatisticsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:BookingApp.WPF.Desktop.ViewModels"
+             xmlns:wpfconv="clr-namespace:BookingApp.WPF.Utils.Converters"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             Background="White"
+             d:DesignHeight="700" d:DesignWidth="1200">
+
+    <UserControl.Resources>
+        <!-- Converters -->
+        <wpfconv:RelativeToAbsolutePathConverter x:Key="PathConverter"/>
+
+        <!-- Efekat senke -->
+        <DropShadowEffect x:Key="CardShadow" BlurRadius="10" ShadowDepth="2" Opacity="0.2"/>
+
+        <!-- Stil za primary dugmad -->
+        <Style TargetType="Button" x:Key="PrimaryButton">
+            <Setter Property="Background" Value="#F8BBD9"/>
+            <Setter Property="Foreground" Value="Black"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="15,8"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                        CornerRadius="10"
+                        Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" 
+                                      VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#FCE4EC"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Stil za kartice -->
+        <Style TargetType="Border" x:Key="CardStyle">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="25"/>
+            <Setter Property="Effect" Value="{StaticResource CardShadow}"/>
+            <Setter Property="Margin" Value="0,0,0,20"/>
+        </Style>
+
+        <!-- Stil za ComboBox -->
+        <Style TargetType="ComboBox" x:Key="ModernComboBox">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#F8BBD9"/>
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#333333"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <ToggleButton Name="ToggleButton" 
+                                        Background="{TemplateBinding Background}"
+                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                        BorderThickness="{TemplateBinding BorderThickness}"
+                                        IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                        ClickMode="Press">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border Name="Border" 
+                                                Background="{TemplateBinding Background}"
+                                                BorderBrush="{TemplateBinding BorderBrush}"
+                                                BorderThickness="{TemplateBinding BorderThickness}"
+                                                CornerRadius="8">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="20"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Path Grid.Column="1" 
+                                                      Data="M0,0 L0,2 L4,6 L8,2 L8,0 L4,4 z" 
+                                                      Fill="#F8BBD9" 
+                                                      VerticalAlignment="Center"
+                                                      HorizontalAlignment="Center"/>
+                                            </Grid>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Border" Property="Background" Value="#FDF2F8"/>
+                                                <Setter TargetName="Border" Property="BorderBrush" Value="#F5C2CC"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+
+                            <ContentPresenter Name="ContentSite"
+                                            Margin="12,8,32,8"
+                                            Content="{TemplateBinding SelectionBoxItem}"
+                                            VerticalAlignment="Center"
+                                            HorizontalAlignment="Left"
+                                            IsHitTestVisible="False"/>
+
+                            <Popup Name="Popup" 
+                                   IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   AllowsTransparency="True"
+                                   Focusable="False"
+                                   Placement="Bottom">
+                                <Grid MinWidth="{TemplateBinding ActualWidth}"
+                                      MaxHeight="200">
+                                    <Border Background="White" 
+                                            BorderBrush="#F8BBD9" 
+                                            BorderThickness="2" 
+                                            CornerRadius="8"
+                                            Effect="{StaticResource CardShadow}">
+                                        <ScrollViewer Margin="4,6"
+                                                    SnapsToDevicePixels="True">
+                                            <StackPanel IsItemsHost="True" 
+                                                      KeyboardNavigation.DirectionalNavigation="Contained"/>
+                                        </ScrollViewer>
+                                    </Border>
+                                </Grid>
+                            </Popup>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Stil za ComboBox items -->
+        <Style x:Key="ModernComboBoxItemStyle" TargetType="ComboBoxItem">
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="#333333"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Border Name="Border" 
+                                Background="Transparent" 
+                                Padding="{TemplateBinding Padding}"
+                                CornerRadius="4"
+                                Margin="2">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="Border" Property="Background" Value="#F8BBD9"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Border" Property="Background" Value="#F5C2CC"/>
+                                <Setter Property="FontWeight" Value="Bold"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Stil za labele -->
+        <Style TargetType="TextBlock" x:Key="SectionHeader">
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="Black"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+            <Setter Property="FontSize" Value="16"/>
+        </Style>
+
+        <!-- Stil za tour info karticu -->
+        <Style TargetType="Border" x:Key="TourInfoCard">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#E0E0E0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="15"/>
+            <Setter Property="Effect" Value="{StaticResource CardShadow}"/>
+            <Setter Property="Margin" Value="0,10,0,10"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header sa naslovom -->
+        <Border Grid.Row="0" Background="#F8BBD9" Padding="20,15" Margin="0,0,0,25" CornerRadius="10" Effect="{StaticResource CardShadow}">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock Text="Statistika tura" FontSize="26" FontWeight="Bold" Foreground="Black" HorizontalAlignment="Center" Margin="0,0,0,5"/>
+                <TextBlock Text="Detalji o posećenosti tura" FontSize="14" Foreground="Black" HorizontalAlignment="Center" Opacity="0.8"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Glavni sadržaj sa TabControl -->
+        <TabControl Grid.Row="1" Background="Transparent" BorderThickness="0">
+            <TabControl.Resources>
+                <!-- Stil za TabItem -->
+                <Style TargetType="TabItem">
+                    <Setter Property="Background" Value="White"/>
+                    <Setter Property="BorderBrush" Value="#F8BBD9"/>
+                    <Setter Property="BorderThickness" Value="2,2,2,0"/>
+                    <Setter Property="Padding" Value="20,12"/>
+                    <Setter Property="FontWeight" Value="SemiBold"/>
+                    <Setter Property="FontSize" Value="14"/>
+                    <Setter Property="Margin" Value="0,0,5,0"/>
+                    <Style.Triggers>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter Property="Background" Value="#F8BBD9"/>
+                            <Setter Property="Foreground" Value="Black"/>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Background" Value="#FCE4EC"/>
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+            </TabControl.Resources>
+
+            <!-- Tab 1: Most Visited Ever -->
+            <TabItem Header="Najposećenija">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Ovo je najposećenija i najpopularnija tura ikada:" 
+                                     FontSize="16" FontWeight="Bold" 
+                                     Margin="0,0,15,0" 
+                                     Foreground="Black"/>
+
+                            <!-- Tour Info Card -->
+                            <Border Style="{StaticResource TourInfoCard}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="150"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Tour Image -->
+                                    <Border Grid.Column="0" Width="130" Height="100" 
+                                            BorderBrush="#E0E0E0" BorderThickness="1" 
+                                            CornerRadius="5" Margin="0,0,15,0">
+                                        <Grid>
+                                            <!-- Default Image (X pattern) -->
+                                            <Grid>
+                                                <Grid.Style>
+                                                    <Style TargetType="Grid">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding MostVisitedTourInfo.CurrentImage}" Value="{x:Null}">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Grid.Style>
+                                                <Rectangle Fill="#F5F5F5"/>
+                                                <Path Data="M10,10 L120,90 M120,10 L10,90" 
+                                                      Stroke="#CCCCCC" 
+                                                      StrokeThickness="2"/>
+                                            </Grid>
+
+                                            <!-- Actual Image -->
+                                            <Image Source="{Binding MostVisitedTourInfo.CurrentImage.PackUri}" 
+                                                   Stretch="UniformToFill">
+                                                <Image.Style>
+                                                    <Style TargetType="Image">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding MostVisitedTourInfo.CurrentImage}" Value="{x:Null}">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Image.Style>
+                                            </Image>
+                                        </Grid>
+                                    </Border>
+
+                                    <!-- Tour Details -->
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <!-- Naziv ture -->
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,8">
+                                            <Image Source="pack://application:,,,/Resources/Icons/Name.png"
+                                                   Width="16" Height="16" Margin="0,0,8,0"/>
+                                            <TextBlock Text="{Binding MostVisitedTourInfo.Name}" 
+                                                     FontWeight="Bold" FontSize="16" 
+                                                     VerticalAlignment="Center"/>
+                                        </StackPanel>
+
+                                        <!-- Lokacija -->
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,4">
+                                            <Image Source="pack://application:,,,/Resources/Icons/Pin.png"
+                                                   Width="16" Height="16" Margin="0,0,8,0"/>
+                                            <TextBlock FontSize="13" VerticalAlignment="Center" Foreground="Black">
+                                                <Run Text="Lokacija:" FontWeight="SemiBold"/>
+                                                <Run Text="{Binding MostVisitedTourInfo.Location.City}"/>
+                                            </TextBlock>
+                                        </StackPanel>
+
+                                        <!-- Jezik -->
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,4">
+                                            <Image Source="pack://application:,,,/Resources/Icons/Language.png"
+                                                   Width="16" Height="16" Margin="0,0,8,0"/>
+                                            <TextBlock FontSize="13" VerticalAlignment="Center" Foreground="Black">
+                                                <Run Text="Jezik:" FontWeight="SemiBold"/>
+                                                <Run Text="{Binding MostVisitedTourInfo.Language}"/>
+                                            </TextBlock>
+                                        </StackPanel>
+
+                                        <!-- Max ljudi i trajanje -->
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,4">
+                                            <Image Source="pack://application:,,,/Resources/Icons/MaxPeople.png"
+                                                   Width="16" Height="16" Margin="0,0,8,0"/>
+                                            <TextBlock FontSize="13" VerticalAlignment="Center" Margin="0,0,20,0" Foreground="Black">
+                                                <Run Text="Max ljudi:" FontWeight="SemiBold"/>
+                                                <Run Text="{Binding MostVisitedTourInfo.MaxTourists}"/>
+                                            </TextBlock>
+
+                                            <Image Source="pack://application:,,,/Resources/Icons/ClockGuide.png"
+                                                   Width="16" Height="16" Margin="0,0,8,0"/>
+                                            <TextBlock FontSize="13" VerticalAlignment="Center" Foreground="Black">
+                                                <Run Text="Trajanje:" FontWeight="SemiBold"/>
+                                                <Run Text="{Binding MostVisitedTourInfo.DurationHours}"/> 
+                                                <Run Text="h"/>
+                                            </TextBlock>
+                                        </StackPanel>
+
+                                        <!-- Datumi -->
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,6,0,4">
+                                            <Image Source="pack://application:,,,/Resources/Icons/CalendarGuide.png"
+                                                   Width="16" Height="16" Margin="0,0,8,0"/>
+                                            <TextBlock FontSize="13" VerticalAlignment="Center" Foreground="Black">
+                                                <Run Text="Početak:" FontWeight="SemiBold"/>
+                                                <Run Text="{Binding MostVisitedSession.StartedAt, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}"/>
+                                            </TextBlock>
+                                        </StackPanel>
+
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,4">
+                                            <Image Source="pack://application:,,,/Resources/Icons/CalendarGuide.png"
+                                                   Width="16" Height="16" Margin="0,0,8,0"/>
+                                            <TextBlock FontSize="13" VerticalAlignment="Center" Foreground="Black">
+                                                <Run Text="Završetak:" FontWeight="SemiBold"/>
+                                                <Run Text="{Binding MostVisitedSession.EndedAt, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}"/>
+                                            </TextBlock>
+                                        </StackPanel>
+
+                                        <!-- Broj turista -->
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,0">
+                                            <Image Source="pack://application:,,,/Resources/Icons/MaxPeople.png"
+                                                   Width="16" Height="16" Margin="0,0,8,0"/>
+                                            <TextBlock FontSize="13" VerticalAlignment="Center" Foreground="Black">
+                                                <Run Text="Broj turista:" FontWeight="SemiBold"/>
+                                                <Run Text="{Binding MostVisitedTouristCount}"/>
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </StackPanel>
+
+                                    <!-- Statistics Button -->
+                                    <Button Grid.Column="2" 
+                                            Content="Statistike" 
+                                            Style="{StaticResource PrimaryButton}"
+                                            Command="{Binding ShowMostVisitedStatsCommand}"
+                                            VerticalAlignment="Center"
+                                            Padding="20,12"/>
+                                </Grid>
+                            </Border>
+
+                            <!-- Statistics Results -->
+                            <Border Background="#F9F9F9" CornerRadius="8" Padding="20" Margin="0,20,0,0">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding MostVisitedStats}" Value="">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding MostVisitedStats}" Value="{x:Null}">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <StackPanel>
+                                    <TextBlock Text="REZULTATI STATISTIKE" FontWeight="Bold" FontSize="16" Margin="0,0,0,15" Foreground="#333"/>
+                                    <TextBlock Text="{Binding MostVisitedStats}" 
+                                             Padding="15" TextWrapping="Wrap" FontSize="14" 
+                                             LineHeight="20" Foreground="#333"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- Tab 2: Most Popular by Year -->
+            <TabItem Header="Najposećenija u godini">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,20">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Text="Izaberite godinu za koju želite da vidite najposećeniju turu:" Style="{StaticResource SectionHeader}" 
+                                         Grid.Column="0" VerticalAlignment="Center" Margin="0,0,15,0"/>
+                                <ComboBox ItemsSource="{Binding Years}" 
+                                          SelectedItem="{Binding SelectedYear}" 
+                                          Style="{StaticResource ModernComboBox}"
+                                          Grid.Column="1"
+                                          MinWidth="120" 
+                                          HorizontalAlignment="Left"/>
+                            </Grid>
+
+                            <!-- Year Tour Info Card -->
+                            <Border Style="{StaticResource TourInfoCard}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="150"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Tour Image -->
+                                    <Border Grid.Column="0" Width="130" Height="100" 
+                                            BorderBrush="#E0E0E0" BorderThickness="1" 
+                                            CornerRadius="5" Margin="0,0,15,0">
+                                        <Grid>
+                                            <!-- Default Image (X pattern) -->
+                                            <Grid>
+                                                <Grid.Style>
+                                                    <Style TargetType="Grid">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding MostPopularByYearInfo.CurrentImage}" Value="{x:Null}">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Grid.Style>
+                                                <Rectangle Fill="#F5F5F5"/>
+                                                <Path Data="M10,10 L120,90 M120,10 L10,90" 
+                                                      Stroke="#CCCCCC" 
+                                                      StrokeThickness="2"/>
+                                            </Grid>
+
+                                            <!-- Actual Image -->
+                                            <Image Source="{Binding MostPopularByYearInfo.CurrentImage.PackUri}" 
+                                                   Stretch="UniformToFill">
+                                                <Image.Style>
+                                                    <Style TargetType="Image">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding MostPopularByYearInfo.CurrentImage}" Value="{x:Null}">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Image.Style>
+                                            </Image>
+                                        </Grid>
+                                    </Border>
+
+                                    <!-- Tour Details -->
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <!-- Naziv ture -->
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,8">
+                                            <Image Source="pack://application:,,,/Resources/Icons/Name.png"
+                                                   Width="16" Height="16" Margin="0,0,8,0"/>
+                                            <TextBlock Text="{Binding MostPopularByYearInfo.Name}" 
+                                                     FontWeight="Bold" FontSize="16" 
+                                                     VerticalAlignment="Center"/>
+                                        </StackPanel>
+
+                                        <!-- Lokacija -->
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,4">
+                                            <Image Source="pack://application:,,,/Resources/Icons/Pin.png"
+                                                   Width="16" Height="16" Margin="0,0,8,0"/>
+                                            <TextBlock FontSize="13" VerticalAlignment="Center">
+                                                <Run Text="Lokacija:" FontWeight="SemiBold"/>
+                                                <Run Text="{Binding MostPopularByYearInfo.Location.City}"/>
+                                            </TextBlock>
+                                        </StackPanel>
+
+                                        <!-- Jezik -->
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,4">
+                                            <Image Source="pack://application:,,,/Resources/Icons/Language.png"
+                                                   Width="16" Height="16" Margin="0,0,8,0"/>
+                                            <TextBlock FontSize="13" VerticalAlignment="Center">
+                                                <Run Text="Jezik:" FontWeight="SemiBold"/>
+                                                <Run Text="{Binding MostPopularByYearInfo.Language}"/>
+                                            </TextBlock>
+                                        </StackPanel>
+
+                                        <!-- Max ljudi i trajanje -->
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,4">
+                                            <Image Source="pack://application:,,,/Resources/Icons/MaxPeople.png"
+                                                   Width="16" Height="16" Margin="0,0,8,0"/>
+                                            <TextBlock FontSize="13" VerticalAlignment="Center" Margin="0,0,20,0">
+                                                <Run Text="Max ljudi:" FontWeight="SemiBold"/>
+                                                <Run Text="{Binding MostPopularByYearInfo.MaxTourists}"/>
+                                            </TextBlock>
+
+                                            <Image Source="pack://application:,,,/Resources/Icons/ClockGuide.png"
+                                                   Width="16" Height="16" Margin="0,0,8,0"/>
+                                            <TextBlock FontSize="13" VerticalAlignment="Center">
+                                                <Run Text="Trajanje:" FontWeight="SemiBold"/>
+                                                <Run Text="{Binding MostPopularByYearInfo.DurationHours}"/> 
+                                                <Run Text="h"/>
+                                            </TextBlock>
+                                        </StackPanel>
+
+                                        <!-- Datumi -->
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,6,0,4">
+                                            <Image Source="pack://application:,,,/Resources/Icons/CalendarGuide.png"
+                                                   Width="16" Height="16" Margin="0,0,8,0"/>
+                                            <TextBlock FontSize="13" VerticalAlignment="Center">
+                                                <Run Text="Početak:" FontWeight="SemiBold"/>
+                                                <Run Text="{Binding MostPopularByYearSession.StartedAt, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}"/>
+                                            </TextBlock>
+                                        </StackPanel>
+
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,4">
+                                            <Image Source="pack://application:,,,/Resources/Icons/CalendarGuide.png"
+                                                   Width="16" Height="16" Margin="0,0,8,0"/>
+                                            <TextBlock FontSize="13" VerticalAlignment="Center">
+                                                <Run Text="Završetak:" FontWeight="SemiBold"/>
+                                                <Run Text="{Binding MostPopularByYearSession.EndedAt, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}"/>
+                                            </TextBlock>
+                                        </StackPanel>
+
+                                        <!-- Broj turista -->
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,0">
+                                            <Image Source="pack://application:,,,/Resources/Icons/MaxPeople.png"
+                                                   Width="16" Height="16" Margin="0,0,8,0"/>
+                                            <TextBlock FontSize="13" VerticalAlignment="Center">
+                                                <Run Text="Broj turista:" FontWeight="SemiBold"/>
+                                                <Run Text="{Binding MostPopularByYearTouristCount}"/>
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </StackPanel>
+
+                                    <!-- Statistics Button -->
+                                    <Button Grid.Column="2" 
+                                            Content="Statistike" 
+                                            Style="{StaticResource PrimaryButton}"
+                                            Command="{Binding ShowYearStatsCommand}"
+                                            VerticalAlignment="Center"
+                                            Padding="20,12"/>
+                                </Grid>
+                            </Border>
+
+                            <!-- Statistics Results -->
+                            <Border Background="#F9F9F9" CornerRadius="8" Padding="20" Margin="0,20,0,0">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding YearStats}" Value="">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding YearStats}" Value="{x:Null}">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <StackPanel>
+                                    <TextBlock Text="STATISTIKE GODINE" FontWeight="Bold" FontSize="16" Margin="0,0,0,15" Foreground="#333"/>
+                                    <TextBlock Text="{Binding YearStats}" 
+                                             Padding="15" TextWrapping="Wrap" FontSize="14" 
+                                             LineHeight="20" Foreground="#333"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- Tab 3: View All Statistics -->
+            <TabItem Header="Statistika svih tura">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Fixed Header -->
+                    <Border Grid.Row="0" Background="White" Padding="25,20,25,10" 
+                            BorderBrush="#E0E0E0" BorderThickness="0,0,0,1">
+                        <TextBlock Text="Sve završene ture" Style="{StaticResource SectionHeader}" 
+                                   FontSize="16"/>
+                    </Border>
+
+                    <!-- Scrollable Tours List -->
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="25,10,25,10">
+                        <ItemsControl ItemsSource="{Binding AllToursDisplay}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource TourInfoCard}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="150"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <!-- Tour Image -->
+                                            <Border Grid.Column="0" Width="130" Height="100" 
+                                                    BorderBrush="#E0E0E0" BorderThickness="1" 
+                                                    CornerRadius="5" Margin="0,0,15,0">
+                                                <Grid>
+                                                    <!-- Default Image (X pattern) -->
+                                                    <Grid>
+                                                        <Grid.Style>
+                                                            <Style TargetType="Grid">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding TourInfo.CurrentImage}" Value="{x:Null}">
+                                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Grid.Style>
+                                                        <Rectangle Fill="#F5F5F5"/>
+                                                        <Path Data="M10,10 L120,90 M120,10 L10,90" 
+                                                              Stroke="#CCCCCC" 
+                                                              StrokeThickness="2"/>
+                                                    </Grid>
+
+                                                    <!-- Actual Image -->
+                                                    <Image Source="{Binding TourInfo.CurrentImage.PackUri}" 
+                                                           Stretch="UniformToFill">
+                                                        <Image.Style>
+                                                            <Style TargetType="Image">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding TourInfo.CurrentImage}" Value="{x:Null}">
+                                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Image.Style>
+                                                    </Image>
+                                                </Grid>
+                                            </Border>
+
+                                            <!-- Tour Details -->
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <!-- Naziv ture -->
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,5">
+                                                    <Image Source="pack://application:,,,/Resources/Icons/Name.png"
+                                                           Width="16" Height="16" Margin="0,0,8,0"/>
+                                                    <TextBlock Text="{Binding TourInfo.Name}" 
+                                                             FontWeight="Bold" FontSize="16" 
+                                                             VerticalAlignment="Center"/>
+                                                </StackPanel>
+
+                                                <!-- Lokacija -->
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,3">
+                                                    <Image Source="pack://application:,,,/Resources/Icons/Pin.png"
+                                                           Width="16" Height="16" Margin="0,0,8,0"/>
+                                                    <TextBlock FontSize="13" VerticalAlignment="Center">
+                                                        <Run Text="Lokacija:" FontWeight="SemiBold"/>
+                                                        <Run Text="{Binding TourInfo.Location.City}"/>
+                                                    </TextBlock>
+                                                </StackPanel>
+
+                                                <!-- Jezik -->
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,3">
+                                                    <Image Source="pack://application:,,,/Resources/Icons/Language.png"
+                                                           Width="16" Height="16" Margin="0,0,8,0"/>
+                                                    <TextBlock FontSize="13" VerticalAlignment="Center">
+                                                        <Run Text="Jezik:" FontWeight="SemiBold"/>
+                                                        <Run Text="{Binding TourInfo.Language}"/>
+                                                    </TextBlock>
+                                                </StackPanel>
+
+                                                <!-- Max ljudi i trajanje -->
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,3">
+                                                    <Image Source="pack://application:,,,/Resources/Icons/MaxPeople.png"
+                                                           Width="16" Height="16" Margin="0,0,8,0"/>
+                                                    <TextBlock FontSize="13" VerticalAlignment="Center" Margin="0,0,20,0">
+                                                        <Run Text="Max ljudi:" FontWeight="SemiBold"/>
+                                                        <Run Text="{Binding TourInfo.MaxTourists}"/>
+                                                    </TextBlock>
+
+                                                    <Image Source="pack://application:,,,/Resources/Icons/ClockGuide.png"
+                                                           Width="16" Height="16" Margin="0,0,8,0"/>
+                                                    <TextBlock FontSize="13" VerticalAlignment="Center">
+                                                        <Run Text="Trajanje:" FontWeight="SemiBold"/>
+                                                        <Run Text="{Binding TourInfo.DurationHours}"/> 
+                                                        <Run Text="h"/>
+                                                    </TextBlock>
+                                                </StackPanel>
+
+                                                <!-- Datumi -->
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,3,0,3">
+                                                    <Image Source="pack://application:,,,/Resources/Icons/CalendarGuide.png"
+                                                           Width="16" Height="16" Margin="0,0,8,0"/>
+                                                    <TextBlock FontSize="13" VerticalAlignment="Center">
+                                                        <Run Text="Početak:" FontWeight="SemiBold"/>
+                                                        <Run Text="{Binding Session.StartedAt, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}"/>
+                                                    </TextBlock>
+                                                </StackPanel>
+
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,3">
+                                                    <Image Source="pack://application:,,,/Resources/Icons/CalendarGuide.png"
+                                                           Width="16" Height="16" Margin="0,0,8,0"/>
+                                                    <TextBlock FontSize="13" VerticalAlignment="Center">
+                                                        <Run Text="Završetak:" FontWeight="SemiBold"/>
+                                                        <Run Text="{Binding Session.EndedAt, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}"/>
+                                                    </TextBlock>
+                                                </StackPanel>
+
+                                                <!-- Broj turista -->
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,0">
+                                                    <Image Source="pack://application:,,,/Resources/Icons/MaxPeople.png"
+                                                           Width="16" Height="16" Margin="0,0,8,0"/>
+                                                    <TextBlock FontSize="13" VerticalAlignment="Center">
+                                                        <Run Text="Broj turista:" FontWeight="SemiBold"/>
+                                                        <Run Text="{Binding TouristCount}"/>
+                                                    </TextBlock>
+                                                </StackPanel>
+                                            </StackPanel>
+
+                                            <!-- Statistics Button -->
+                                            <Button Grid.Column="2" 
+                                                    Content="Statistike" 
+                                                    Style="{StaticResource PrimaryButton}"
+                                                    Command="{Binding DataContext.ShowAllToursStatsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}"
+                                                    VerticalAlignment="Center"
+                                                    Padding="20,12"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <!-- Fixed Statistics Results Footer -->
+                    <Border Grid.Row="2" Background="#F9F9F9" Padding="25,20" 
+                            BorderBrush="#E0E0E0" BorderThickness="0,1,0,0">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding AllToursStats}" Value="">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding AllToursStats}" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="200">
+                            <StackPanel>
+                                <TextBlock Text="DETALJNE STATISTIKE" FontWeight="Bold" FontSize="16" Margin="0,0,0,15" Foreground="#333"/>
+                                <TextBlock Text="{Binding AllToursStats}" 
+                                         TextWrapping="Wrap" FontSize="14" 
+                                         LineHeight="20" Foreground="#333"/>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>

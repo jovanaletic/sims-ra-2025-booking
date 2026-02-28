@@ -1,0 +1,124 @@
+﻿<Page x:Class="BookingApp.WPF.Tablet.Views.ForumOverviewPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Pregled Foruma">
+
+    <Grid Background="Lavender">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid Grid.Row="0" Background="White" Height="80" Margin="20,20,20,0">
+            <Grid.Effect>
+                <DropShadowEffect Color="Gray" Direction="270" ShadowDepth="2" Opacity="0.3"/>
+            </Grid.Effect>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Grid.Column="0" Text="Pregled Foruma" FontSize="24" FontWeight="Bold" 
+                       Foreground="DeepPink" VerticalAlignment="Center" Margin="20,0,0,0"/>
+
+            <ComboBox Grid.Column="1" Width="200" Height="35" Margin="10,0" 
+                      ItemsSource="{Binding Countries}" SelectedItem="{Binding SelectedCountry}"
+                      VerticalAlignment="Center">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}" FontSize="14"/>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+
+            <ComboBox Grid.Column="2" Width="200" Height="35" Margin="10,0,20,0"
+                      ItemsSource="{Binding Cities}" SelectedItem="{Binding SelectedCity}"
+                      VerticalAlignment="Center">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}" FontSize="14"/>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+        </Grid>
+
+        <!-- Forums List -->
+        <ScrollViewer Grid.Row="1" Margin="20" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <!-- Create Forum Button -->
+                <Button Command="{Binding CreateForumCommand}" Height="60" Background="DeepPink" 
+                        Foreground="White" FontSize="16" FontWeight="Bold" Margin="0,0,0,20">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="+" FontSize="24" Margin="0,0,10,0"/>
+                        <TextBlock Text="Kreiraj Forum" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <!-- Forums ItemsControl -->
+                <ItemsControl ItemsSource="{Binding FilteredForums}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="White" Margin="0,0,0,15" CornerRadius="10" Padding="20">
+                                <Border.Effect>
+                                    <DropShadowEffect Color="Gray" Direction="270" ShadowDepth="2" Opacity="0.3"/>
+                                </Border.Effect>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0">
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                            <TextBlock Text="{Binding Title}" FontSize="20" FontWeight="Bold" 
+                                                       Foreground="DeepPink"/>
+
+                                            <!-- DODATO: Oznaka za veoma korisne forume -->
+                                            <Border Background="Gold" CornerRadius="10" Padding="6,3" Margin="10,0,0,0"
+                                                    Visibility="{Binding IsUseful, Converter={StaticResource BoolToVisibilityConverter}}">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="⭐" FontSize="14" Margin="0,0,4,0"/>
+                                                    <TextBlock Text="VEOMA KORISTAN" FontSize="11" FontWeight="Bold" Foreground="DarkGoldenrod"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </StackPanel>
+
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+                                            <Image Source="/Resources/Icons/location.png" Width="16" Height="16" Margin="0,0,5,0"/>
+                                            <TextBlock Text="{Binding LocationDisplay}" FontSize="14" Foreground="Gray"/>
+                                        </StackPanel>
+
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+                                            <Image Source="/Resources/Icons/comments.png" Width="16" Height="16" Margin="0,0,5,0"/>
+                                            <TextBlock Text="{Binding CommentCount}" FontSize="14" Foreground="Gray"/>
+                                            <TextBlock Text=" komentara" FontSize="14" Foreground="Gray"/>
+                                        </StackPanel>
+
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+                                            <Image Source="/Resources/Icons/user.png" Width="16" Height="16" Margin="0,0,5,0"/>
+                                            <TextBlock Text="{Binding Creator.Username}" FontSize="14" Foreground="Gray"/>
+                                        </StackPanel>
+
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="Status: " FontSize="14" Foreground="Gray"/>
+                                            <TextBlock Text="{Binding IsOpen, Converter={StaticResource BoolToStatusConverter}}" 
+                                                       FontSize="14" FontWeight="Bold"
+                                                       Foreground="{Binding IsOpen, Converter={StaticResource BoolToColorConverter}}"/>
+                                        </StackPanel>
+                                    </StackPanel>
+
+                                    <Button Grid.Column="1" Width="100" Height="40" Background="Pink" 
+                                            Foreground="Black" Content="Otvori" FontSize="14"
+                                            Command="{Binding DataContext.OpenForumCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                            CommandParameter="{Binding}"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Page>

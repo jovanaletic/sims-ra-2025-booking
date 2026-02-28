@@ -1,0 +1,387 @@
+﻿<UserControl x:Class="BookingApp.WPF.Desktop.Views.TourRequestStatistics"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:converters="clr-namespace:BookingApp.WPF.Utils.Converters"
+             mc:Ignorable="d"
+             Background="White"
+             d:DesignHeight="800" d:DesignWidth="1200">
+
+    <UserControl.Resources>
+        <!-- Drop Shadow Effect -->
+        <DropShadowEffect x:Key="CardShadow" BlurRadius="10" ShadowDepth="2" Opacity="0.2"/>
+
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+
+        <!-- Converter za validaciju teksta -->
+        <converters:NumberValidationConverter x:Key="NumberValidationConverter"/>
+
+        <!-- Stil za labele -->
+        <Style TargetType="TextBlock" x:Key="SectionHeader">
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="Black"/>
+            <Setter Property="Margin" Value="0,5,0,5"/>
+            <Setter Property="FontSize" Value="14"/>
+        </Style>
+
+        <!-- Jednostavan TextBox stil sa roze ivicama -->
+        <Style x:Key="SimpleRoseBorderTextBox" TargetType="TextBox">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#F8BBD9"/>
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="Black"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <!-- Validacija samo za greške -->
+        <Style x:Key="ValidatedRoseTextBox" TargetType="TextBox" BasedOn="{StaticResource SimpleRoseBorderTextBox}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Text, Converter={StaticResource NumberValidationConverter}}" Value="True">
+                    <Setter Property="BorderBrush" Value="#FF0000"/>
+                    <Setter Property="BorderThickness" Value="2"/>
+                    <Setter Property="Background" Value="#FFEBEE"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Stil za modern ComboBox -->
+        <Style x:Key="ModernComboBoxStyle" TargetType="ComboBox">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#F8BBD9"/>
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#333333"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <ToggleButton Name="ToggleButton" 
+                                        Background="{TemplateBinding Background}"
+                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                        BorderThickness="{TemplateBinding BorderThickness}"
+                                        IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                        ClickMode="Press">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border Name="Border" 
+                                                Background="{TemplateBinding Background}"
+                                                BorderBrush="{TemplateBinding BorderBrush}"
+                                                BorderThickness="{TemplateBinding BorderThickness}"
+                                                CornerRadius="8">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="20"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Path Grid.Column="1" 
+                                                      Data="M0,0 L0,2 L4,6 L8,2 L8,0 L4,4 z" 
+                                                      Fill="#F8BBD9" 
+                                                      VerticalAlignment="Center"
+                                                      HorizontalAlignment="Center"/>
+                                            </Grid>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Border" Property="Background" Value="#FDF2F8"/>
+                                                <Setter TargetName="Border" Property="BorderBrush" Value="#F5C2CC"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+
+                            <ContentPresenter Name="ContentSite"
+                                            Margin="12,8,32,8"
+                                            Content="{TemplateBinding SelectionBoxItem}"
+                                            VerticalAlignment="Center"
+                                            HorizontalAlignment="Left"
+                                            IsHitTestVisible="False"/>
+
+                            <Popup Name="Popup" 
+                                   IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   AllowsTransparency="True"
+                                   Focusable="False"
+                                   Placement="Bottom">
+                                <Grid MinWidth="{TemplateBinding ActualWidth}"
+                                      MaxHeight="200">
+                                    <Border Background="White" 
+                                            BorderBrush="#F8BBD9" 
+                                            BorderThickness="2" 
+                                            CornerRadius="8"
+                                            Effect="{StaticResource CardShadow}">
+                                        <ScrollViewer Margin="4,6"
+                                                    SnapsToDevicePixels="True">
+                                            <StackPanel IsItemsHost="True" 
+                                                      KeyboardNavigation.DirectionalNavigation="Contained"/>
+                                        </ScrollViewer>
+                                    </Border>
+                                </Grid>
+                            </Popup>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Stil za ComboBox items -->
+        <Style x:Key="ModernComboBoxItemStyle" TargetType="ComboBoxItem">
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="#333333"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Border Name="Border" 
+                                Background="Transparent" 
+                                Padding="{TemplateBinding Padding}"
+                                CornerRadius="4"
+                                Margin="2">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="Border" Property="Background" Value="#F8BBD9"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Border" Property="Background" Value="#F5C2CC"/>
+                                <Setter Property="FontWeight" Value="Bold"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Stari stilovi (zadržani za kompatibilnost) -->
+        <Style TargetType="TextBox" x:Key="FilterTextBox">
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="BorderBrush" Value="#E0E0E0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <!-- Stari stil za validaciju -->
+        <Style TargetType="TextBox" x:Key="ValidatedTextBox" BasedOn="{StaticResource FilterTextBox}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Text, Converter={StaticResource NumberValidationConverter}}" Value="True">
+                    <Setter Property="BorderBrush" Value="#FF0000"/>
+                    <Setter Property="BorderThickness" Value="3"/>
+                    <Setter Property="Background" Value="#FFEBEE"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Stil za ComboBox -->
+        <Style TargetType="ComboBox" x:Key="FilterComboBox">
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <Style TargetType="Button" x:Key="PrimaryButton">
+            <Setter Property="Background" Value="#F8BBD9"/>
+            <Setter Property="Foreground" Value="Black"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="15,8"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                        CornerRadius="10"
+                        Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" 
+                                      VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#FCE4EC"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Filter sekcija -->
+        <Border Grid.Row="0" Background="White" CornerRadius="10" Padding="20" 
+                BorderBrush="#E0E0E0" BorderThickness="1" Margin="0,0,0,20"
+                Effect="{StaticResource CardShadow}">
+            <StackPanel>
+                <TextBlock Text="FILTERI - za statistiku tura i kreiranje ture spram statistike" FontWeight="Bold" FontSize="16" Margin="0,0,0,15"/>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                        <TextBlock Text="Lokacija:" Style="{StaticResource SectionHeader}"/>
+                        <TextBox Text="{Binding SelectedLocation, UpdateSourceTrigger=PropertyChanged}" 
+                                 Style="{StaticResource ValidatedRoseTextBox}"
+                                 ToolTip="Filtriraj po gradu ili državi"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Margin="10,0,10,0">
+                        <TextBlock Text="Jezik:" Style="{StaticResource SectionHeader}"/>
+                        <TextBox Text="{Binding SelectedLanguage, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource ValidatedRoseTextBox}"
+                                 ToolTip="Filtriraj po jeziku"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2" Margin="10,0,10,0">
+                        <TextBlock Text="Godina:" Style="{StaticResource SectionHeader}"/>
+                        <ComboBox ItemsSource="{Binding Years}" 
+                                  SelectedItem="{Binding SelectedYear}"
+                                  Style="{StaticResource ModernComboBoxStyle}"
+                                  ItemContainerStyle="{StaticResource ModernComboBoxItemStyle}"
+                                  ToolTip="Izaberi godinu za mesečni prikaz">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}"/>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="3" VerticalAlignment="Bottom" Orientation="Horizontal">
+                        <Button Content="Očisti filter"
+                                Command="{Binding ClearFiltersCommand}" 
+                                Style="{StaticResource PrimaryButton}" 
+                                Width="90" Height="36" Margin="10,0,0,0"/>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </Border>
+        <Border Grid.Row="2" Background="White" CornerRadius="10" Padding="15" 
+                BorderBrush="#E0E0E0" BorderThickness="1" Margin="0,0,0,10"
+                Effect="{StaticResource CardShadow}">
+            <StackPanel>
+                <TextBlock Text="PREDLOG ZA KREIRANJE TURE" 
+                           FontWeight="Bold" 
+                           FontSize="14" 
+                           Foreground="#333333"
+                           Margin="0,0,0,10"/>
+
+                <TextBlock Text="Izaberite šta sistem treba da predloži:"
+                           FontSize="12"
+                           Foreground="#666666"
+                           Margin="0,0,0,8"
+                           TextWrapping="Wrap"/>
+
+                <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                    <RadioButton Content="Samo lokaciju" 
+                                 IsChecked="{Binding SuggestLocation}"
+                                 GroupName="SuggestionType"
+                                 FontSize="13"
+                                 Margin="0,0,20,0"
+                                 VerticalContentAlignment="Center"/>
+
+                    <RadioButton Content="Samo jezik" 
+                                 IsChecked="{Binding SuggestLanguage}"
+                                 GroupName="SuggestionType"
+                                 FontSize="13"
+                                 Margin="0,0,20,0"
+                                 VerticalContentAlignment="Center"/>
+
+                    <RadioButton Content="Lokaciju i jezik" 
+                                 IsChecked="{Binding SuggestBoth}"
+                                 GroupName="SuggestionType"
+                                 FontSize="13"
+                                 VerticalContentAlignment="Center"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+
+        <!-- Statistike -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <!-- Naslov sekcije -->
+                <Border Background="#F8F9FA" Padding="15" Margin="0,0,0,10" CornerRadius="5">
+                    <TextBlock FontWeight="Bold" FontSize="14">
+                        <TextBlock.Text>
+                            <MultiBinding StringFormat="STATISTIKA">
+                                <Binding Path="ShowMonthView" 
+                                         Converter="{StaticResource BooleanToVisibilityConverter}"/>
+                                <Binding Path="SelectedYear" 
+                                         StringFormat="Mesečni prikaz za {0}. godinu"
+                                         FallbackValue="Godišnji prikaz"/>
+                            </MultiBinding>
+                        </TextBlock.Text>
+                    </TextBlock>
+                </Border>
+
+                <!-- Lista statistika -->
+                <ItemsControl ItemsSource="{Binding Statistics}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="White" CornerRadius="8" Padding="15" 
+                                    BorderBrush="#E0E0E0" BorderThickness="1" Margin="0,0,0,10"
+                                    Effect="{StaticResource CardShadow}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="{Binding Label}" FontWeight="Bold" FontSize="16"/>
+                                        <TextBlock Text="{Binding Details}" FontSize="12" 
+                                                  Foreground="#666666" Margin="0,2,0,0"/>
+                                    </StackPanel>
+
+                                    <Border Grid.Column="1" Background="#F8BBD9" CornerRadius="20" 
+                                            Padding="15,8" MinWidth="60">
+                                        <TextBlock Text="{Binding Value}" FontWeight="Bold" FontSize="18" 
+                                                  HorizontalAlignment="Center" Foreground="Black"/>
+                                    </Border>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Dugme na dnu sa objašnjenjem -->
+        <StackPanel Grid.Row="3" HorizontalAlignment="Center" Margin="0,15,0,15">
+            <TextBlock Text="Na osnovu prikazanih statistika možete kreirati turu za najtraženiju lokaciju i jezik"
+               FontSize="13" Foreground="#666666" HorizontalAlignment="Center" 
+               Margin="0,0,0,10" TextWrapping="Wrap" MaxWidth="500"/>
+            <Button Content="Kreiraj turu spram statistike" 
+            Command="{Binding CreateTourFromStatisticsCommand}"
+            Style="{StaticResource PrimaryButton}"
+            Padding="25,10"
+            MinWidth="200"
+            HorizontalAlignment="Center"/>
+        </StackPanel>
+
+    </Grid>
+</UserControl>

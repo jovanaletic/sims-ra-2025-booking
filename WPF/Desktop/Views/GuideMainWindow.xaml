@@ -1,0 +1,206 @@
+﻿<Window x:Class="BookingApp.WPF.Desktop.Views.GuideMainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="BookingApp - Vodič"
+        Height="700"
+        Width="1100"
+        WindowStartupLocation="CenterScreen"
+        WindowState="Maximized"
+        Background="#F8F9FA">
+
+    <Window.Resources>
+        <!-- Stilovi za navigacijske dugmad -->
+        <Style x:Key="NavButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Margin" Value="8,5"/>
+            <Setter Property="Width" Value="80"/>
+            <Setter Property="Height" Value="55"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                CornerRadius="8"
+                                Padding="5">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#F48FB1"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Background" Value="#F48FB1"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Stil za logout dugme -->
+        <Style x:Key="LogoutButtonStyle" TargetType="Button" BasedOn="{StaticResource NavButtonStyle}">
+            <Setter Property="Height" Value="55"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                CornerRadius="8"
+                                BorderBrush="#F48FB1"
+                                BorderThickness="1"
+                                Padding="5">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#FFE4E6"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Background" Value="#FCE4EC"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Stil za tekstove u dugmićima -->
+        <Style x:Key="NavButtonTextStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="Foreground" Value="#333333"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=IsMouseOver}" Value="True">
+                    <Setter Property="Foreground" Value="White"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Stil za tekstove u logout dugmetu -->
+        <Style x:Key="LogoutButtonTextStyle" TargetType="TextBlock" BasedOn="{StaticResource NavButtonTextStyle}">
+            <Setter Property="Foreground" Value="#F48FB1"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=IsMouseOver}" Value="True">
+                    <Setter Property="Foreground" Value="#F48FB1"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Efekat senke za navigaciju -->
+        <DropShadowEffect x:Key="NavShadow" 
+                          Color="Black" 
+                          Direction="270" 
+                          ShadowDepth="2" 
+                          BlurRadius="4" 
+                          Opacity="0.1"/>
+    </Window.Resources>
+
+    <DockPanel>
+        <!-- Navigacioni meni -->
+        <Border DockPanel.Dock="Top" 
+                Background="White" 
+                Height="70"
+                Effect="{StaticResource NavShadow}">
+            <DockPanel Margin="15,0">
+
+                <!-- Leva navigacija -->
+                <StackPanel Orientation="Horizontal" 
+                           DockPanel.Dock="Left"
+                           VerticalAlignment="Center">
+
+                    <!-- Početak -->
+                    <Button Command="{Binding NavigateCommand}" 
+                            CommandParameter="Overview" 
+                            Style="{StaticResource NavButtonStyle}">
+                        <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
+                            <Image Source="pack://application:,,,/Resources/Icons/HomeGuide.png" 
+                                   Width="26" Height="26" 
+                                   Margin="0,0,0,3"/>
+                            <TextBlock Text="Početak" Style="{StaticResource NavButtonTextStyle}"/>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Praćenje ture -->
+                    <Button Command="{Binding NavigateCommand}" 
+                            CommandParameter="Session" 
+                            Style="{StaticResource NavButtonStyle}">
+                        <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
+                            <Image Source="pack://application:,,,/Resources/Icons/LiveTour.png" 
+                                   Width="26" Height="26" 
+                                   Margin="0,0,0,3"/>
+                            <TextBlock Text="Praćenje ture" Style="{StaticResource NavButtonTextStyle}"/>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Završene ture -->
+                    <Button Command="{Binding NavigateCommand}" 
+                            CommandParameter="History" 
+                            Style="{StaticResource NavButtonStyle}">
+                        <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
+                            <Image Source="pack://application:,,,/Resources/Icons/FinishedTour.png" 
+                                   Width="26" Height="26" 
+                                   Margin="0,0,0,3"/>
+                            <TextBlock Text="Recenzije tura" Style="{StaticResource NavButtonTextStyle}"/>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Statistika -->
+                    <Button Command="{Binding NavigateCommand}" 
+                            CommandParameter="Statistics" 
+                            Style="{StaticResource NavButtonStyle}">
+                        <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
+                            <Image Source="pack://application:,,,/Resources/Icons/TourStatistics.png" 
+                                   Width="26" Height="26" 
+                                   Margin="0,0,0,3"/>
+                            <TextBlock Text="Statistika tura" Style="{StaticResource NavButtonTextStyle}"/>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Kreiranje ture -->
+                    <Button Command="{Binding NavigateCommand}" 
+                            CommandParameter="CreateTour" 
+                            Style="{StaticResource NavButtonStyle}">
+                        <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
+                            <Image Source="pack://application:,,,/Resources/Icons/createTour.png" 
+                                   Width="26" Height="26" 
+                                   Margin="0,0,0,3"/>
+                            <TextBlock Text="Kreiraj turu" Style="{StaticResource NavButtonTextStyle}"/>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Zahtevi za ture -->
+                    <Button Command="{Binding NavigateCommand}" 
+                            CommandParameter="TourRequests" 
+                            Style="{StaticResource NavButtonStyle}">
+                        <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
+                            <Image Source="pack://application:,,,/Resources/Icons/requestTour.png" 
+                                   Width="26" Height="26" 
+                                   Margin="0,0,0,3"/>
+                            <TextBlock Text="Zahtevi" Style="{StaticResource NavButtonTextStyle}"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <!-- Logout dugme skroz desno -->
+                <Button Command="{Binding LogoutCommand}" 
+                        DockPanel.Dock="Right" 
+                        Style="{StaticResource LogoutButtonStyle}"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center">
+                    <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
+                        <Image Source="pack://application:,,,/Resources/Icons/LogoutGuide.png" 
+                               Width="26" Height="26" 
+                               Margin="0,0,0,3"/>
+                        <TextBlock Text="Odjava" Style="{StaticResource LogoutButtonTextStyle}"/>
+                    </StackPanel>
+                </Button>
+            </DockPanel>
+        </Border>
+
+        <!-- Glavni sadržaj -->
+        <ContentControl Content="{Binding CurrentView}" 
+                        Margin="0,10,0,0"/>
+    </DockPanel>
+</Window>

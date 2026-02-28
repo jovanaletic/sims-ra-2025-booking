@@ -1,0 +1,226 @@
+﻿<Page x:Class="BookingApp.WPF.Android.Views.AccommodationStatisticsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:converters="clr-namespace:BookingApp.WPF.Utils.Converters"
+      Title="{Binding PageTitle}"
+      Background="#FDF2F8">
+
+    <Page.Resources>
+        <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+    </Page.Resources>
+
+    <DockPanel Margin="8">
+        <!-- Header sa naslovom i PDF dugmetom -->
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <Button DockPanel.Dock="Right"
+                    Command="{Binding GeneratePdfCommand}"
+                    Width="40" Height="40"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    Cursor="Hand"
+                    ToolTip="Generiši PDF izveštaj"
+                    Margin="8,0,0,0">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                CornerRadius="20"
+                                BorderBrush="#BE185D" 
+                                BorderThickness="2">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="#FCE7F3"/>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <Image Source="pack://application:,,,/Resources/Icons/pdf.png" 
+                                   Width="24" Height="24"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+
+            <TextBlock Text="{Binding PageTitle}" 
+                       FontSize="16" 
+                       FontWeight="Bold" 
+                       Foreground="#BE185D" 
+                       VerticalAlignment="Center"
+                       HorizontalAlignment="Center"/>
+        </DockPanel>
+
+        <!-- Navigacione komande -->
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12" Visibility="{Binding IsMonthView, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Button Content="Nazad na godine" 
+                    Command="{Binding BackToYearsCommand}"
+                    Padding="10,5" 
+                    Background="#F8BBD9"
+                    BorderBrush="#EC4899"
+                    BorderThickness="1"
+                    FontWeight="Bold"
+                    HorizontalAlignment="Center"/>
+        </DockPanel>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <!-- Informacija o najzauzetom periodu -->
+                <Border BorderThickness="2" BorderBrush="#BE185D" Margin="0,0,0,16" Padding="12" Background="#FCE7F3">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <Image Source="pack://application:,,,/Resources/Icons/reviews.png" Width="14" Height="14" Margin="0,0,4,0"/>
+                            <TextBlock Text="Najzauzetiji period:" 
+                                       FontWeight="Bold" 
+                                       FontSize="14" 
+                                       Foreground="#BE185D"/>
+                        </StackPanel>
+
+                        <TextBlock Text="{Binding MostOccupiedPeriod.PeriodName, TargetNullValue='Nema podataka'}" 
+                                   FontSize="13" 
+                                   FontWeight="Bold" 
+                                   Margin="0,0,0,2"/>
+
+                        <TextBlock Text="{Binding MostOccupiedPeriod.OccupancyRateFormatted, StringFormat='Zauzetost: {0}', TargetNullValue='Nema podataka'}" 
+                                   FontSize="13"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Lista statistika -->
+                <TextBlock FontWeight="Bold" 
+                           FontSize="14" 
+                           Foreground="#BE185D" 
+                           Margin="0,0,0,8"
+                           HorizontalAlignment="Center">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsYearView}" Value="True">
+                                    <Setter Property="Text" Value="Statistika po godinama" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsYearView}" Value="False">
+                                    <Setter Property="Text" Value="Statistika po mesecima" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+
+                <ItemsControl ItemsSource="{Binding Statistics}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderThickness="1" 
+                                    BorderBrush="#F3E8FF" 
+                                    Margin="0,0,0,8" 
+                                    Padding="12"
+                                    Background="#FDF4FF"
+                                    CornerRadius="8">
+                                <StackPanel>
+                                    <!-- Informacije o periodu -->
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                        <Image Source="pack://application:,,,/Resources/Icons/calendar.png" Width="14" Height="14" Margin="0,0,4,0"/>
+                                        <TextBlock Text="{Binding PeriodName}" 
+                                                   FontWeight="Bold" 
+                                                   FontSize="14" 
+                                                   Foreground="#A21CAF"/>
+                                    </StackPanel>
+
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                        <Image Source="pack://application:,,,/Resources/Icons/chart.png" Width="14" Height="14" Margin="0,0,4,0"/>
+                                        <TextBlock Text="Zauzetost:" FontSize="12" FontWeight="Bold" Margin="0,0,4,0"/>
+                                        <TextBlock Text="{Binding OccupancyRateFormatted}" 
+                                                   FontSize="12" 
+                                                   Foreground="#BE185D" 
+                                                   FontWeight="Bold"/>
+                                    </StackPanel>
+
+                                    <!-- Statistike u grid layout za telefon -->
+                                    <Grid Margin="0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <!-- Rezervacije -->
+                                        <StackPanel Grid.Column="0" HorizontalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,2">
+                                                <Image Source="pack://application:,,,/Resources/Icons/booking_icon.png" Width="12" Height="12" Margin="0,0,2,0"/>
+                                                <TextBlock Text="Rezervacije" FontSize="9" HorizontalAlignment="Center"/>
+                                            </StackPanel>
+                                            <TextBlock Text="{Binding ReservationsCount}" 
+                                                       FontWeight="Bold" 
+                                                       FontSize="18" 
+                                                       HorizontalAlignment="Center" 
+                                                       Foreground="#10B981"/>
+                                        </StackPanel>
+
+                                        <!-- Otkazivanja -->
+                                        <StackPanel Grid.Column="1" HorizontalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,2">
+                                                <Image Source="pack://application:,,,/Resources/Icons/cancel.png" Width="12" Height="12" Margin="0,0,2,0"/>
+                                                <TextBlock Text="Otkazivanja" FontSize="9" HorizontalAlignment="Center"/>
+                                            </StackPanel>
+                                            <TextBlock Text="{Binding CancellationsCount}" 
+                                                       FontWeight="Bold" 
+                                                       FontSize="18" 
+                                                       HorizontalAlignment="Center" 
+                                                       Foreground="#EF4444"/>
+                                        </StackPanel>
+
+                                        <!-- Promene -->
+                                        <StackPanel Grid.Column="2" HorizontalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,2">
+                                                <Image Source="pack://application:,,,/Resources/Icons/delay.png" Width="12" Height="12" Margin="0,0,2,0"/>
+                                                <TextBlock Text="Promene" FontSize="9" HorizontalAlignment="Center"/>
+                                            </StackPanel>
+                                            <TextBlock Text="{Binding ChangesCount}" 
+                                                       FontWeight="Bold" 
+                                                       FontSize="18" 
+                                                       HorizontalAlignment="Center" 
+                                                       Foreground="#F59E0B"/>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <!-- Dugme za detaljni prikaz (samo za godine) -->
+                                    <Button Content="Prikaži mesece" 
+                                            Command="{Binding RelativeSource={RelativeSource AncestorType=Page}, Path=DataContext.ViewYearCommand}"
+                                            CommandParameter="{Binding}"
+                                            Padding="8,6" 
+                                            Margin="0,8,0,0"
+                                            Background="#F8BBD9"
+                                            BorderBrush="#EC4899"
+                                            BorderThickness="1"
+                                            FontWeight="Bold"
+                                            HorizontalAlignment="Center"
+                                            Visibility="{Binding RelativeSource={RelativeSource AncestorType=Page}, Path=DataContext.IsYearView, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Poruka ako nema podataka -->
+                <Border Background="#FCE7F3" BorderBrush="#F3E8FF" BorderThickness="1" CornerRadius="8" Padding="20" Margin="16"
+                        Visibility="{Binding Statistics.Count, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <StackPanel HorizontalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,4">
+                            <Image Source="pack://application:,,,/Resources/Icons/info.png" Width="16" Height="16" Margin="0,0,4,0"/>
+                            <TextBlock Text="Nema dostupnih podataka" 
+                                       FontWeight="Bold"
+                                       FontSize="14"
+                                       Foreground="#BE185D"/>
+                        </StackPanel>
+                        <TextBlock Text="Za statistiku je potrebno da postoje rezervacije." 
+                                   FontStyle="Italic" 
+                                   HorizontalAlignment="Center"
+                                   FontSize="12"
+                                   Foreground="#A21CAF"/>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Page>

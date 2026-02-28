@@ -1,0 +1,79 @@
+﻿<Page x:Class="BookingApp.WPF.Android.Views.GuestRatingSelectionPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Ocenjivanje gostiju"
+      Background="White">
+    <Grid Margin="15">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header sa ikonom i naslovom -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,20">
+            <Image Source="pack://application:,,,/Resources/Icons/rating.png" Width="26" Height="26" Margin="0,0,4,0"/>
+            <TextBlock Text="Ocenjivanje gostiju" FontSize="18" FontWeight="Bold" VerticalAlignment="Center"/>
+        </StackPanel>
+
+        <!-- Lista rezervacija -->
+        <ListView x:Name="ReservationListView" Grid.Row="1"
+                  ItemsSource="{Binding Reservations}"
+                  SelectedItem="{Binding SelectedReservation, Mode=TwoWay}"
+                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListView.ItemTemplate>
+                <DataTemplate>
+                    <Border BorderBrush="#E0E0E0" BorderThickness="1" CornerRadius="8" Margin="0,5" Padding="15">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Gost -->
+                            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+                                <TextBlock Text="Gost: " FontWeight="Bold" FontSize="14"/>
+                                <TextBlock Text="{Binding Guest.Username}" FontSize="14"/>
+                            </StackPanel>
+
+                            <!-- Smeštaj -->
+                            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,8">
+                                <TextBlock Text="Smeštaj: " FontWeight="Bold" FontSize="12" Foreground="Gray"/>
+                                <TextBlock Text="{Binding Accommodation.Name}" FontSize="12" Foreground="Gray" TextWrapping="Wrap"/>
+                            </StackPanel>
+
+                            <!-- Datum -->
+                            <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,10">
+                                <TextBlock Text="Završeno: " FontWeight="Bold" FontSize="12" Foreground="Gray"/>
+                                <TextBlock Text="{Binding EndDate, StringFormat=dd.MM.yyyy}" FontSize="12" Foreground="Gray"/>
+                            </StackPanel>
+
+                            <!-- Dugme -->
+                            <Button Grid.Row="3" Content="Oceni gosta" 
+                                    Background="Violet" Foreground="White" 
+                                    BorderThickness="0" Height="35" 
+                                    FontWeight="Bold"
+                                    Command="{Binding DataContext.OpenReservationCommand, RelativeSource={RelativeSource AncestorType=ListView}}"
+                                    CommandParameter="{Binding}">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border Background="{TemplateBinding Background}" 
+                                                CornerRadius="5" 
+                                                BorderBrush="{TemplateBinding BorderBrush}"
+                                                BorderThickness="{TemplateBinding BorderThickness}">
+                                            <ContentPresenter HorizontalAlignment="Center" 
+                                                              VerticalAlignment="Center"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+
+            <!-- Uklanjamo ItemContainerStyle jer koristimo dugme -->
+        </ListView>
+    </Grid>
+</Page>

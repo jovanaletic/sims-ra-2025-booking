@@ -1,0 +1,192 @@
+﻿<Page x:Class="BookingApp.WPF.Tablet.Views.CancelReservationPage" 
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" 
+      Title="Otkazivanje rezervacije" 
+      Background="White">
+
+    <Page.Resources>
+        <!-- Definisanje roze boja -->
+        <SolidColorBrush x:Key="PinkAccent" Color="#FFE1BEE7"/>
+        <SolidColorBrush x:Key="LightPink" Color="#FFF8BBD9"/>
+        <SolidColorBrush x:Key="DarkPink" Color="#FFD81B60"/>
+        <SolidColorBrush x:Key="MediumPink" Color="#FFEC407A"/>
+    </Page.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="20">
+
+            <!-- Naslov -->
+            <TextBlock Text="OTKAZIVANJE REZERVACIJE" 
+                       FontSize="28" 
+                       FontWeight="Bold" 
+                       Margin="0,0,0,20" 
+                       HorizontalAlignment="Center"
+                       Foreground="{StaticResource DarkPink}"/>
+
+
+            <!-- Kartica sa osnovnim podacima -->
+            <Border BorderBrush="{StaticResource PinkAccent}" 
+        BorderThickness="2" 
+        CornerRadius="15"
+        Margin="0,0,0,20"
+        Background="{StaticResource LightPink}"
+        Padding="20"
+        SnapsToDevicePixels="True">
+                <StackPanel Orientation="Vertical" Margin="10" >
+
+                    <!-- Naziv smeštaja -->
+                    <StackPanel Orientation="Horizontal" Margin="0,5">
+                        <TextBlock Text="Naziv smeštaja:" 
+                       FontWeight="Bold" 
+                       FontSize="16"
+                       Width="180"
+                       VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding ReservationToCancel.Accommodation.Name}" 
+                       Background="White" 
+                       Padding="5,2" 
+                       FontSize="16"
+                       Width="200"
+                       TextAlignment="Center"
+                       VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <!-- Grad -->
+                    <StackPanel Orientation="Horizontal" Margin="0,5">
+                        <TextBlock Text="Grad:" 
+                       FontWeight="Bold" 
+                       FontSize="16"
+                       Width="180"
+                       VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding ReservationToCancel.Accommodation.Location.City}" 
+                       Background="White" 
+                       Padding="5,2" 
+                       FontSize="16"
+                       Width="200"
+                       TextAlignment="Center"
+                       VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <!-- Država -->
+                    <StackPanel Orientation="Horizontal" Margin="0,5">
+                        <TextBlock Text="Država:" 
+                       FontWeight="Bold" 
+                       FontSize="16"
+                       Width="180"
+                       VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding ReservationToCancel.Accommodation.Location.Country}" 
+                       Background="White" 
+                       Padding="5,2" 
+                       FontSize="16"
+                       Width="200"
+                       TextAlignment="Center"
+                       VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <!-- Datum početka -->
+                    <StackPanel Orientation="Horizontal" Margin="0,5">
+                        <TextBlock Text="Datum početka:" 
+                       FontWeight="Bold" 
+                       FontSize="16"
+                       Width="180"
+                       VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding ReservationToCancel.StartDate, StringFormat=dd-MM-yyyy}" 
+                       Background="White" 
+                       Padding="5,2" 
+                       FontSize="16"
+                       Width="200"
+                       TextAlignment="Center"
+                       VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <!-- Datum kraja -->
+                    <StackPanel Orientation="Horizontal" Margin="0,5">
+                        <TextBlock Text="Datum kraja:" 
+                       FontWeight="Bold" 
+                       FontSize="16"
+                       Width="180"
+                       VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding ReservationToCancel.EndDate, StringFormat=dd-MM-yyyy}" 
+                       Background="White" 
+                       Padding="5,2" 
+                       FontSize="16"
+                       Width="200"
+                       TextAlignment="Center"
+                       VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <!-- Minimalni broj dana za otkazivanje -->
+                    <StackPanel Orientation="Horizontal" Margin="0,5">
+                        <TextBlock Text="Minimalni broj dana (za otkazivanje):" 
+                       FontWeight="Bold" 
+                       FontSize="16"
+                       Width="180"
+                       VerticalAlignment="Center"
+                       TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding CancellationStatusText}" 
+                       Background="White" 
+                       Padding="5,2" 
+                       FontSize="16"
+                       Width="200"
+                       TextAlignment="Center"
+                       VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                </StackPanel>
+            </Border>
+
+
+            <!-- Detalji rezervacije -->
+            <Border BorderBrush="{StaticResource PinkAccent}" 
+                    BorderThickness="2" 
+                    Margin="0,0,0,20"
+                    Background="{StaticResource LightPink}"
+                    Padding="15">
+                <StackPanel>
+                    <TextBlock Text="Detalji rezervacije" 
+                               FontSize="20" 
+                               FontWeight="Bold" 
+                               Margin="0,0,0,10"
+                               Foreground="{StaticResource DarkPink}"/>
+
+                    <TextBlock Text="{Binding ReservationDetailsText}" 
+                               FontSize="16" 
+                               Margin="0,0,0,10" 
+                               TextWrapping="Wrap"/>
+
+                    <TextBlock Text="{Binding CancellationRulesText}" 
+                               FontSize="16" 
+                               Margin="0,0,0,15" 
+                               TextWrapping="Wrap"/>
+
+                    <TextBlock Text="Unesite razlog otkazivanja:" 
+                               FontSize="16" 
+                               FontWeight="Bold" 
+                               Margin="0,0,0,10"/>
+
+                    <TextBox Text="{Binding CancellationReason}" 
+                             MinHeight="80" 
+                             MaxHeight="120"
+                             FontSize="16"
+                             TextWrapping="Wrap" 
+                             VerticalScrollBarVisibility="Auto"
+                             Padding="5"
+                             Margin="0,0,0,15"/>
+
+                    <!-- Dugme za otkazivanje -->
+                    <Button Content="Otkaži rezervaciju" 
+                            Background="{StaticResource MediumPink}"
+                            Foreground="White"
+                            BorderBrush="{StaticResource DarkPink}"
+                            BorderThickness="2"
+                            Padding="15,10" 
+                            FontSize="18"
+                            FontWeight="Bold"
+                            HorizontalAlignment="Center"
+                            MinWidth="200"
+                            Command="{Binding CancelReservationCommand}"
+                            IsEnabled="{Binding CanCancelReservation}"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

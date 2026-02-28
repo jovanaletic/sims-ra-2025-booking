@@ -1,0 +1,133 @@
+﻿<Window x:Class="BookingApp.WPF.TourInfo"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:BookingApp.WPF"
+        mc:Ignorable="d"
+        Title="Tour Info" Height="600" Width="900"
+        WindowStartupLocation="CenterScreen">
+
+    <Grid Margin="20">
+        <!-- Red za sadržaj i red za dugmad -->
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="2.5*"/>
+            <!-- Leva strana -->
+            <ColumnDefinition Width="3*"/>
+            <!-- Desna strana -->
+        </Grid.ColumnDefinitions>
+
+        <!-- Slika + Opis -->
+        <StackPanel Grid.Row="0" Grid.Column="0">
+            <!-- Glavna slika ture -->
+            <Image Height="200" Stretch="UniformToFill" 
+                   Source="{Binding MainImageUri}" 
+                   Margin="0,0,0,10" />
+
+            <!-- Opis -->
+            <TextBlock Text="{Binding SelectedTour.Description}" 
+                       TextWrapping="Wrap"
+                       FontSize="14"
+                       Padding="5"
+                       VerticalAlignment="Top"
+                       Margin="0,0,0,10"/>
+        </StackPanel>
+
+        <!--  Detalji + Ključne tačke + Termini -->
+        <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Vertical" Margin="20,0,0,0">
+            <!-- Detalji o turi -->
+            <StackPanel Margin="0,0,0,10">
+                <TextBlock Text="Detalji o turi" FontWeight="Bold" FontSize="16" Margin="0,0,0,5"/>
+
+                <TextBlock>
+                    <Run Text="Naziv: " FontWeight="Bold"/>
+                    <Run Text="{Binding SelectedTour.Name}"/>
+                </TextBlock>
+
+                <TextBlock>
+                    <Run Text="Grad: " FontWeight="Bold"/>
+                    <Run Text="{Binding SelectedTour.Location.City}"/>
+                </TextBlock>
+
+                <TextBlock>
+                    <Run Text="Država: " FontWeight="Bold"/>
+                    <Run Text="{Binding SelectedTour.Location.Country}"/>
+                </TextBlock>
+
+                <TextBlock>
+                    <Run Text="Jezik: " FontWeight="Bold"/>
+                    <Run Text="{Binding SelectedTour.Language}"/>
+                </TextBlock>
+
+                <TextBlock>
+                    <Run Text="Maksimalan broj ljudi: " FontWeight="Bold"/>
+                    <Run Text="{Binding SelectedTour.MaxTourists}"/>
+                </TextBlock>
+
+                <TextBlock>
+                    <Run Text="Trajanje (u satima): " FontWeight="Bold"/>
+                    <Run Text="{Binding SelectedTour.DurationHours}"/>
+                </TextBlock>
+
+                <TextBlock>
+                    <Run Text="Vodič: " FontWeight="Bold"/>
+                    <Run Text="{Binding SelectedTour.Guide.Username}"/>
+                </TextBlock>
+            </StackPanel>
+
+
+            <!-- Ključne tačke -->
+            <StackPanel Margin="0,0,0,10">
+                <TextBlock Text="Ključne tačke" FontWeight="Bold" FontSize="16" Margin="0,0,0,5"/>
+                <ListBox ItemsSource="{Binding KeyPoints}" Height="100">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Name}" Padding="5"/>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </StackPanel>
+
+            <!-- Termini -->
+            <StackPanel>
+                <TextBlock Text="Termini" FontWeight="Bold" FontSize="16" Margin="0,0,0,5"/>
+                <ListBox ItemsSource="{Binding StartTimes}" Height="100">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding StartTime, StringFormat=dd.MM.yyyy. HH:mm}" Padding="5"/>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </StackPanel>
+        </StackPanel>
+
+        <!-- Dugmad -->
+        <Grid Grid.Row="1" Grid.ColumnSpan="2" Margin="0,20,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Dugme za povratak -->
+            <Button Grid.Column="0"
+                    Content="Povratak"
+                    Width="120"
+                    Height="35"
+                    HorizontalAlignment="Left"
+                    Click="BackButton_Click"/>
+
+            <!-- Dugme za rezervaciju -->
+            <Button Grid.Column="1"
+                    Content="Rezervacija"
+                    Width="120"
+                    Height="35"
+                    HorizontalAlignment="Right"
+                    Click="ReserveButton_Click"/>
+        </Grid>
+    </Grid>
+</Window>

@@ -1,0 +1,196 @@
+﻿<Page x:Class="BookingApp.WPF.Android.Views.HelpPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Pomoć"
+      Background="LightPink">
+
+    <Page.Resources>
+        <Style x:Key="HelpItemStyle" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="15"/>
+            <Setter Property="Margin" Value="10,5"/>
+            <Setter Property="BorderBrush" Value="LightGray"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#F8F8F8"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="HelpIconStyle" TargetType="Ellipse">
+            <Setter Property="Width" Value="40"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Fill" Value="Pink"/>
+            <Setter Property="Margin" Value="0,0,15,0"/>
+        </Style>
+
+        <Style x:Key="HelpTitleStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="Black"/>
+            <Setter Property="Margin" Value="0,0,0,5"/>
+        </Style>
+
+        <Style x:Key="HelpDescriptionStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="DarkGray"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="LineHeight" Value="16"/>
+            <Setter Property="MaxWidth" Value="300"/>
+        </Style>
+    </Page.Resources>
+
+    <Grid>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="10">
+            <StackPanel>
+
+                <!-- Header -->
+                <TextBlock Text="Pomoć" 
+                          FontSize="24" 
+                          FontWeight="Bold" 
+                          HorizontalAlignment="Center" 
+                          Margin="0,10,0,20"
+                          Foreground="DeepPink"/>
+
+                <!-- Pomoć -->
+                <Border Style="{StaticResource HelpItemStyle}">
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Style="{StaticResource HelpIconStyle}">
+                            <Ellipse.Fill>
+                                <ImageBrush ImageSource="/Resources/Icons/help.png" Stretch="Uniform"/>
+                            </Ellipse.Fill>
+                        </Ellipse>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Pomoć:" Style="{StaticResource HelpTitleStyle}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Registracija smestaja -->
+                <Border Style="{StaticResource HelpItemStyle}">
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Style="{StaticResource HelpIconStyle}">
+                            <Ellipse.Fill>
+                                <ImageBrush ImageSource="/Resources/Icons/register.png" Stretch="Uniform"/>
+                            </Ellipse.Fill>
+                        </Ellipse>
+                        <StackPanel VerticalAlignment="Center" Width="250" Margin="0,0,20,0">
+                            <TextBlock Text="Registracija smestaja:" Style="{StaticResource HelpTitleStyle}"/>
+                            <TextBlock Text="Kako uneti naziv, lokaciju, tip, broj gostiju, minimalne dane, otkazne rokove i slike prilikom registracije smestaja." 
+                                      Style="{StaticResource HelpDescriptionStyle}"
+                                      TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Ocenjivanje gostiju -->
+                <Border Style="{StaticResource HelpItemStyle}">
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Style="{StaticResource HelpIconStyle}">
+                            <Ellipse.Fill>
+                                <ImageBrush ImageSource="/Resources/Icons/rating.png" Stretch="Uniform"/>
+                            </Ellipse.Fill>
+                        </Ellipse>
+                        <StackPanel VerticalAlignment="Center" Width="250" Margin="0,0,20,0">
+                            <TextBlock Text="Ocenjivanje gostiju:" Style="{StaticResource HelpTitleStyle}"/>
+                            <TextBlock Text="Kako oceniti gosta nakon boravka (1-5 čistoca, pravila + komentar). Podsetnici do 5 dana." 
+                                      Style="{StaticResource HelpDescriptionStyle}"
+                                      TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Recenzije gostiju -->
+                <Border Style="{StaticResource HelpItemStyle}">
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Style="{StaticResource HelpIconStyle}">
+                            <Ellipse.Fill>
+                                <ImageBrush ImageSource="/Resources/Icons/reviews.png" Stretch="Uniform"/>
+                            </Ellipse.Fill>
+                        </Ellipse>
+                        <StackPanel VerticalAlignment="Center" Width="250" Margin="0,0,20,0">
+                            <TextBlock Text="Recenzije gostiju:" Style="{StaticResource HelpTitleStyle}"/>
+                            <TextBlock Text="Pregled statistike po smeštajima: rezervacije, otkazivanja, zauzetost." 
+                                      Style="{StaticResource HelpDescriptionStyle}"
+                                      TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Pomeranje rezervacija -->
+                <Border Style="{StaticResource HelpItemStyle}">
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Style="{StaticResource HelpIconStyle}">
+                            <Ellipse.Fill>
+                                <ImageBrush ImageSource="/Resources/Icons/requests.png" Stretch="Uniform"/>
+                            </Ellipse.Fill>
+                        </Ellipse>
+                        <StackPanel VerticalAlignment="Center" Width="250" Margin="0,0,20,0">
+                            <TextBlock Text="Pomeranje rezervacija:" Style="{StaticResource HelpTitleStyle}"/>
+                            <TextBlock Text="Kako pregledati i odobriti/odbiti zahteve za pomeranje rezervacija." 
+                                      Style="{StaticResource HelpDescriptionStyle}"
+                                      TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Statistike smestaja -->
+                <Border Style="{StaticResource HelpItemStyle}">
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Style="{StaticResource HelpIconStyle}">
+                            <Ellipse.Fill>
+                                <ImageBrush ImageSource="/Resources/Icons/chart.png" Stretch="Uniform"/>
+                            </Ellipse.Fill>
+                        </Ellipse>
+                        <StackPanel VerticalAlignment="Center" Width="250" Margin="0,0,20,0">
+                            <TextBlock Text="Statistike smestaja:" Style="{StaticResource HelpTitleStyle}"/>
+                            <TextBlock Text="Kako pregledati broj rezervacija, otkazivanja, pomeranja i zauzetost po godinama/mesecima." 
+                                      Style="{StaticResource HelpDescriptionStyle}"
+                                      TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Predlozi uklanjanja i dodavanja smestaja -->
+                <Border Style="{StaticResource HelpItemStyle}">
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Style="{StaticResource HelpIconStyle}">
+                            <Ellipse.Fill>
+                                <ImageBrush ImageSource="/Resources/Icons/info.png" Stretch="Uniform"/>
+                            </Ellipse.Fill>
+                        </Ellipse>
+                        <StackPanel VerticalAlignment="Center" Width="250" Margin="0,0,20,0">
+                            <TextBlock Text="Predlozi uklanjanja i dodavanja smestaja:" Style="{StaticResource HelpTitleStyle}"/>
+                            <TextBlock Text="Kako sistem predlaže otvaranje novih ili zatvaranje postojećih smeštaja na osnovu statistike." 
+                                      Style="{StaticResource HelpDescriptionStyle}"
+                                      TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Forum i komentari -->
+                <Border Style="{StaticResource HelpItemStyle}">
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Style="{StaticResource HelpIconStyle}">
+                            <Ellipse.Fill>
+                                <ImageBrush ImageSource="/Resources/Icons/comments.png" Stretch="Uniform"/>
+                            </Ellipse.Fill>
+                        </Ellipse>
+                        <StackPanel VerticalAlignment="Center" Width="250" Margin="0,0,20,0">
+                            <TextBlock Text="Forum i komentari, prijava komentara:" Style="{StaticResource HelpTitleStyle}"/>
+                            <TextBlock Text="Kako ostavljati komentare kao vlasnik, razlikovanje vlasnika i gostiju, i označavanje foruma kao korisnog, kao i kako prijaviti nevalidan komentar od gosta koji nije boravio na lokaciji." 
+                                      Style="{StaticResource HelpDescriptionStyle}"
+                                      TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Bottom padding -->
+                <Border Height="20"/>
+
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Page>

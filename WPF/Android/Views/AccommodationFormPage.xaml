@@ -1,0 +1,246 @@
+﻿<Page x:Class="BookingApp.WPF.Android.Views.AccommodationFormPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:conv="clr-namespace:BookingApp.WPF.Utils.Converters"
+      xmlns:utils="clr-namespace:BookingApp.WPF.Utils"
+      Title="Registracija smeštaja"
+      Background="LightPink"
+      Loaded="Page_Loaded">
+
+    <Page.Resources>
+        <conv:RelativeToAbsolutePathConverter x:Key="PathConverter"/>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+    </Page.Resources>
+
+    <Grid>
+        <!-- Glavni sadržaj -->
+        <Grid Margin="10">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto"
+                          utils:TooltipManager.TooltipText="Skrolujte kroz formular da vidite sva polja potrebna za registraciju smeštaja">
+                <StackPanel Margin="10" VerticalAlignment="Top">
+
+                    <!-- Naziv smeštaja -->
+                    <StackPanel Orientation="Horizontal" Margin="0,5"
+                                utils:TooltipManager.TooltipText="Unesite privlačan naziv koji će gosti videti prilikom pretrage smeštaja">
+                        <Image Source="pack://application:,,,/Resources/Icons/home.png" Width="16" Height="16" Margin="0,0,6,0"/>
+                        <TextBlock Text="Naziv smeštaja:" FontWeight="Bold"/>
+                    </StackPanel>
+                    <TextBox Text="{Binding CurrentAccommodation.Name, UpdateSourceTrigger=PropertyChanged}" 
+                             Margin="0,2"
+                             utils:TooltipManager.TooltipText="Naziv mora da bude jasan i opisati smeštaj (npr. 'Apartman Centar', 'Vila sa bazenom')"/>
+
+                    <!-- Lokacija -->
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0"
+                                utils:TooltipManager.TooltipText="Unesite grad gde se nalazi vaš smeštaj">
+                        <Image Source="pack://application:,,,/Resources/Icons/location.png" Width="16" Height="16" Margin="0,0,6,0"/>
+                        <TextBlock Text="Grad:" FontWeight="Bold"/>
+                    </StackPanel>
+                    <TextBox Text="{Binding CurrentAccommodation.Location.City, UpdateSourceTrigger=PropertyChanged}" 
+                             Margin="0,2"
+                             utils:TooltipManager.TooltipText="Unesite naziv grada bez skraćenica (npr. 'Beograd', 'Novi Sad')"/>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,5,0,0"
+                                utils:TooltipManager.TooltipText="Unesite državu gde se nalazi vaš smeštaj">
+                        <Image Source="pack://application:,,,/Resources/Icons/location.png" Width="16" Height="16" Margin="0,0,6,0"/>
+                        <TextBlock Text="Država:" FontWeight="Bold"/>
+                    </StackPanel>
+                    <TextBox Text="{Binding CurrentAccommodation.Location.Country, UpdateSourceTrigger=PropertyChanged}" 
+                             Margin="0,2"
+                             utils:TooltipManager.TooltipText="Unesite puno ime države (npr. 'Srbija', 'Hrvatska', 'Crna Gora')"/>
+
+                    <!-- Tip smeštaja -->
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0"
+                                utils:TooltipManager.TooltipText="Odaberite tip smeštaja koji najbolje opisuje vašu nekretninu">
+                        <Image Source="pack://application:,,,/Resources/Icons/home.png" Width="16" Height="16" Margin="0,0,6,0"/>
+                        <TextBlock Text="Tip smeštaja:" FontWeight="Bold"/>
+                    </StackPanel>
+                    <ComboBox ItemsSource="{Binding AccommodationTypes}" 
+                              SelectedItem="{Binding SelectedType}" 
+                              Margin="0,2"
+                              utils:TooltipManager.TooltipText="Apartman - samostalan stan; Kuća - cela kuća; Soba - soba u kući/hotelu; Hotel - hotelska usluga"/>
+
+                    <!-- Min dana rezervacije -->
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0"
+                                utils:TooltipManager.TooltipText="Postavite minimalni broj dana za koji gosti mogu rezervisati smeštaj">
+                        <Image Source="pack://application:,,,/Resources/Icons/calendar.png" Width="16" Height="16" Margin="0,0,6,0"/>
+                        <TextBlock Text="Min dana rezervacije:" FontWeight="Bold"/>
+                    </StackPanel>
+                    <DockPanel Width="180" Height="32"
+                               utils:TooltipManager.TooltipText="Koristite strelice ili ukucajte broj dana. Preporučuje se 1-3 dana za kratke boravke, 7+ za duže">
+                        <TextBox Text="{Binding DaysFilter}" 
+                                 Width="150" Height="32" 
+                                 HorizontalContentAlignment="Center" 
+                                 VerticalContentAlignment="Center"
+                                 utils:TooltipManager.TooltipText="Broj mora biti veći od 0. Manji broj = više rezervacija, veći broj = duže boravci"/>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Vertical" Width="30">
+                            <Button Content="▲" Height="16" 
+                                    Command="{Binding IncrementDaysCommand}"
+                                    utils:TooltipManager.TooltipText="Povećaj minimum dana za 1"/>
+                            <Button Content="▼" Height="16" 
+                                    Command="{Binding DecrementDaysCommand}"
+                                    utils:TooltipManager.TooltipText="Smanji minimum dana za 1 (najmanje 1 dan)"/>
+                        </StackPanel>
+                    </DockPanel>
+
+                    <!-- Max broj gostiju -->
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0"
+                                utils:TooltipManager.TooltipText="Unesite maksimalni broj gostiju koji mogu istovremeno boraviti u smeštaju">
+                        <Image Source="pack://application:,,,/Resources/Icons/guest.png" Width="16" Height="16" Margin="0,0,6,0"/>
+                        <TextBlock Text="Max broj gostiju:" FontWeight="Bold"/>
+                    </StackPanel>
+                    <DockPanel Width="180" Height="32"
+                               utils:TooltipManager.TooltipText="Uračunajte sve dostupne krevete, kauče i dodatne ležajeve">
+                        <TextBox Text="{Binding GuestsFilter}" 
+                                 Width="150" Height="32" 
+                                 HorizontalContentAlignment="Center" 
+                                 VerticalContentAlignment="Center"
+                                 utils:TooltipManager.TooltipText="Broj gostiju mora biti realan i bezbedni za smeštaj"/>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Vertical" Width="30">
+                            <Button Content="▲" Height="16" 
+                                    Command="{Binding IncrementGuestsCommand}"
+                                    utils:TooltipManager.TooltipText="Povećaj kapacitet za 1 gosta"/>
+                            <Button Content="▼" Height="16" 
+                                    Command="{Binding DecrementGuestsCommand}"
+                                    utils:TooltipManager.TooltipText="Smanji kapacitet za 1 gosta (najmanje 1)"/>
+                        </StackPanel>
+                    </DockPanel>
+
+                    <!-- Otkazni rok -->
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0"
+                                utils:TooltipManager.TooltipText="Koliko dana unapred gosti mogu otkazati rezervaciju">
+                        <Image Source="pack://application:,,,/Resources/Icons/calendar.png" Width="16" Height="16" Margin="0,0,6,0"/>
+                        <TextBlock Text="Otkazni rok (dana):" FontWeight="Bold"/>
+                    </StackPanel>
+                    <DockPanel Width="180" Height="32"
+                               utils:TooltipManager.TooltipText="Fleksibilniji rokovi privlače više gostiju">
+                        <TextBox Text="{Binding CancellationFilter}" 
+                                 Width="150" Height="32" 
+                                 HorizontalContentAlignment="Center" 
+                                 VerticalContentAlignment="Center"
+                                 utils:TooltipManager.TooltipText="Broj mogućih dana za otkazivanje"/>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Vertical" Width="30">
+                            <Button Content="▲" Height="16" 
+                                    Command="{Binding IncrementCancellationCommand}"
+                                    utils:TooltipManager.TooltipText="Povećaj otkazni rok za 1 dan"/>
+                            <Button Content="▼" Height="16" 
+                                    Command="{Binding DecrementCancellationCommand}"
+                                    utils:TooltipManager.TooltipText="Smanji otkazni rok za 1 dan (najmanje 1)"/>
+                        </StackPanel>
+                    </DockPanel>
+
+                    <!-- Dodavanje slika -->
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,5"
+                                utils:TooltipManager.TooltipText="Dodajte najmanje jednu ili više fotografija koje prikazuju smeštaj">
+                        <Image Source="pack://application:,,,/Resources/Icons/image.png" Width="16" Height="16" Margin="0,0,6,0"/>
+                        <Button Command="{Binding OpenImagePickerCommand}" 
+                                Padding="5"
+                                utils:TooltipManager.TooltipText="Kliknite da otvorite galeriju slika. Odaberite slike koje najbolje predstavljaju vaš smeštaj">
+                            <TextBlock Text="Dodaj slike" FontWeight="SemiBold"/>
+                        </Button>
+                    </StackPanel>
+
+                    <!-- Prikaz izabranih slika -->
+                    <ItemsControl ItemsSource="{Binding SelectedImagePaths}" 
+                                  Margin="0,10,0,5"
+                                  utils:TooltipManager.TooltipText="Pregled odabranih slika. Možete ukloniti slike koje ne želite">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="LightGray" BorderThickness="1" Margin="4" Padding="4"
+                                        utils:TooltipManager.TooltipText="Slika koja će biti prikazana gostima u galeriji smeštaja">
+                                    <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
+                                        <Image Source="{Binding Converter={StaticResource PathConverter}}" 
+                                               Width="100" Height="100" 
+                                               Stretch="UniformToFill" 
+                                               Margin="0,0,6,0"/>
+                                        <Button Content="Ukloni" 
+                                                Command="{Binding DataContext.RemoveImageCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                                CommandParameter="{Binding}" 
+                                                Padding="4" 
+                                                Margin="0,4,0,0" 
+                                                Width="80"
+                                                utils:TooltipManager.TooltipText="Ukloni ovu sliku iz galerije smeštaja"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Lokalni Frame za dijalog -->
+                    <Frame x:Name="ImagePickerFrame" Visibility="Collapsed"/>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Dugmad -->
+            <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,0">
+                <Button Content="Registruj" 
+                        Command="{Binding RegisterCommand}" 
+                        Background="HotPink"
+                        Padding="15,5" 
+                        Margin="5,0"
+                        utils:TooltipManager.TooltipText="Sačuvaj smeštaj i učini ga dostupnim gostima za rezervaciju"/>
+                <Button Content="Otkaži" 
+                        Command="{Binding CancelCommand}" 
+                        Padding="15,5" 
+                        Background="Beige"
+                        Margin="5,0"
+                        utils:TooltipManager.TooltipText="Otkaži registraciju i vrati se na pregled smeštaja bez čuvanja"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Registration Result Dialog Overlay -->
+        <Grid Background="#80000000" 
+              Visibility="{Binding IsDialogVisible, Converter={StaticResource BoolToVisibilityConverter}}">
+
+            <!-- Dialog Frame -->
+            <Border Background="White" 
+                    BorderBrush="DarkGray" 
+                    BorderThickness="2"
+                    CornerRadius="8"
+                    Width="350" 
+                    Height="220"
+                    HorizontalAlignment="Center" 
+                    VerticalAlignment="Center">
+
+                <StackPanel Margin="25" VerticalAlignment="Center">
+                    <!-- Naslov -->
+                    <TextBlock Text="{Binding DialogTitle}" 
+                               FontSize="16" 
+                               FontWeight="Bold" 
+                               HorizontalAlignment="Center" 
+                               Margin="0,0,0,20"/>
+
+                    <!-- Poruka -->
+                    <TextBlock Text="{Binding DialogMessage}" 
+                               FontSize="13" 
+                               TextWrapping="Wrap"
+                               HorizontalAlignment="Center" 
+                               TextAlignment="Center"
+                               Margin="0,0,0,30"
+                               LineHeight="18"/>
+
+                    <!-- Dugme -->
+                    <Button Content="U redu" 
+                            Width="80" 
+                            Height="35"
+                            Background="Pink"
+                            BorderThickness="1"
+                            BorderBrush="Gray"
+                            FontSize="14"
+                            HorizontalAlignment="Center"
+                            Command="{Binding CloseDialogCommand}"
+                            utils:TooltipManager.TooltipText="Zatvorite ovaj dijalog i nastavite sa radom"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Page>

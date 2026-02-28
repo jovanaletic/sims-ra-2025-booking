@@ -1,0 +1,469 @@
+﻿<Page x:Class="BookingApp.WPF.Tablet.Views.GuestReservationsPage" 
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" 
+      xmlns:oxy="http://oxyplot.org/wpf"
+      Title="Moje rezervacije" 
+      Background="White">
+
+    <Page.Resources>
+        <!-- Definisanje roze boja -->
+        <SolidColorBrush x:Key="PinkAccent" Color="#FFE1BEE7"/>
+        <SolidColorBrush x:Key="LightPink" Color="#FFF8BBD9"/>
+        <SolidColorBrush x:Key="DarkPink" Color="#FFD81B60"/>
+        <SolidColorBrush x:Key="MediumPink" Color="#FFEC407A"/>
+    </Page.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="300"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- PDF dugme u gornjem desnom uglu -->
+        <Button Grid.Column="1" 
+                HorizontalAlignment="Right" 
+                VerticalAlignment="Top"
+                Width="60" 
+                Height="60"
+                Margin="10"
+                Background="{StaticResource DarkPink}"
+                Foreground="White"
+                BorderBrush="{StaticResource MediumPink}"
+                BorderThickness="2"
+                Command="{Binding ShowReportDialogCommand}"
+                Panel.ZIndex="1000">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Image Source="pack://application:,,,/Resources/Icons/pdf.png" Width="24" Height="24" Margin="0,0,0,2"/>
+                <TextBlock Text="PDF" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center"/>
+            </StackPanel>
+        </Button>
+
+        <!-- Glavni sadržaj stranice -->
+        <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="10">
+
+                <!-- Dugmad za navigaciju sa ikonicama -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,20">
+
+                    <!-- Dugme za aktivne rezervacije -->
+                    <Button Padding="15,10" Margin="5" FontSize="14" 
+                            Command="{Binding ShowActiveReservationsCommand}" 
+                            Background="{Binding ActiveButtonBackground}" 
+                            Foreground="{Binding ActiveButtonForeground}" 
+                            BorderBrush="{StaticResource MediumPink}" 
+                            BorderThickness="2">
+                        <StackPanel Orientation="Horizontal">
+                            <Image Source="pack://application:,,,/Resources/Icons/calendar.png" Width="16" Height="16" Margin="0,0,8,0"/>
+                            <TextBlock Text="Aktivne rezervacije" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Dugme za završene rezervacije -->
+                    <Button Padding="15,10" Margin="5" FontSize="14" 
+                            Command="{Binding ShowFinishedReservationsCommand}" 
+                            Background="{Binding FinishedButtonBackground}" 
+                            Foreground="{Binding FinishedButtonForeground}" 
+                            BorderBrush="{StaticResource MediumPink}" 
+                            BorderThickness="2">
+                        <StackPanel Orientation="Horizontal">
+                            <Image Source="pack://application:,,,/Resources/Icons/clock.png" Width="16" Height="16" Margin="0,0,8,0"/>
+                            <TextBlock Text="Završene rezervacije" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Dugme za zahteve za pomeranje -->
+                    <Button Padding="15,10" Margin="5" FontSize="14" 
+                            Command="{Binding ShowChangeRequestsCommand}" 
+                            Background="{Binding ChangeRequestsButtonBackground}" 
+                            Foreground="{Binding ChangeRequestsButtonForeground}" 
+                            BorderBrush="{StaticResource MediumPink}" 
+                            BorderThickness="2">
+                        <StackPanel Orientation="Horizontal">
+                            <Image Source="pack://application:,,,/Resources/Icons/delay.png" Width="16" Height="16" Margin="0,0,8,0"/>
+                            <TextBlock Text="Zahtevi za pomeranje" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                </StackPanel>
+
+                <!-- Naslov trenutnog prikaza -->
+                <TextBlock Text="{Binding CurrentSectionTitle}" 
+                           FontSize="20" 
+                           FontWeight="Bold" 
+                           Margin="0,0,0,15" 
+                           HorizontalAlignment="Center"
+                           Foreground="{StaticResource DarkPink}"/>
+
+                <!-- Aktivne rezervacije -->
+                <ItemsControl ItemsSource="{Binding ActiveReservations}" 
+                              Visibility="{Binding IsActiveReservationsVisible}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderBrush="{StaticResource PinkAccent}" 
+                                    BorderThickness="2" 
+                                    Margin="5" 
+                                    Padding="15"
+                                    Background="{StaticResource LightPink}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="160"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Slika -->
+                                    <Image Grid.Column="0" 
+                                           Width="140" 
+                                           Height="100" 
+                                           Source="{Binding Accommodation.Images[0].PackUri}" 
+                                           Margin="0,0,15,0"/>
+
+                                    <!-- Detalji -->
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Top">
+                                        <TextBlock Text="{Binding Accommodation.Name}" 
+                                                   FontWeight="Bold" 
+                                                   FontSize="18"
+                                                   Foreground="{StaticResource DarkPink}"
+                                                   Margin="0,0,0,8"/>
+
+                                        <StackPanel Orientation="Horizontal" Margin="0,3">
+                                            <Image Source="pack://application:,,,/Resources/Icons/home.png" Width="16" Height="16" Margin="0,0,6,0"/>
+                                            <TextBlock Text="Tip:" FontWeight="Bold" Margin="0,0,5,0" FontSize="14"/>
+                                            <TextBlock Text="{Binding Accommodation.Type}" FontSize="14"/>
+                                        </StackPanel>
+
+                                        <StackPanel Orientation="Horizontal" Margin="0,3">
+                                            <Image Source="pack://application:,,,/Resources/Icons/location.png" Width="16" Height="16" Margin="0,0,6,0"/>
+                                            <TextBlock Text="Lokacija:" FontWeight="Bold" Margin="0,0,5,0" FontSize="14"/>
+                                            <TextBlock FontSize="14">
+                                                <Run Text="{Binding Accommodation.Location.City}"/><Run Text=", "/><Run Text="{Binding Accommodation.Location.Country}"/>
+                                            </TextBlock>
+                                        </StackPanel>
+
+                                        <StackPanel Orientation="Horizontal" Margin="0,3">
+                                            <Image Source="pack://application:,,,/Resources/Icons/calendar.png" Width="16" Height="16" Margin="0,0,6,0"/>
+                                            <TextBlock Text="Početak:" FontWeight="Bold" Margin="0,0,5,0" FontSize="14"/>
+                                            <TextBlock Text="{Binding StartDate, StringFormat=dd-MM-yyyy}" FontSize="14"/>
+                                        </StackPanel>
+
+                                        <StackPanel Orientation="Horizontal" Margin="0,3">
+                                            <Image Source="pack://application:,,,/Resources/Icons/calendar.png" Width="16" Height="16" Margin="0,0,6,0"/>
+                                            <TextBlock Text="Kraj:" FontWeight="Bold" Margin="0,0,5,0" FontSize="14"/>
+                                            <TextBlock Text="{Binding EndDate, StringFormat=dd-MM-yyyy}" FontSize="14"/>
+                                        </StackPanel>
+                                    </StackPanel>
+
+                                    <!-- Dugmad za akcije -->
+                                    <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                        <!-- Dugme za pomeranje -->
+                                        <Button Padding="8,5" 
+                                                FontSize="14"
+                                                Width="200"
+                                                Height="40"
+                                                Margin="0,0,0,5"
+                                                Background="{StaticResource MediumPink}"
+                                                Foreground="White"
+                                                BorderBrush="{StaticResource DarkPink}"
+                                                Command="{Binding DataContext.MoveReservationCommand, RelativeSource={RelativeSource AncestorType=Page}}" 
+                                                CommandParameter="{Binding}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Image Source="pack://application:,,,/Resources/Icons/delay.png" Width="16" Height="16" Margin="0,0,8,0"/>
+                                                <TextBlock Text="Zahtev za pomeranje" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Button>
+
+                                        <!-- Dugme za otkazivanje -->
+                                        <Button Padding="8,5" 
+                                                FontSize="14"
+                                                Width="200"
+                                                Height="40"
+                                                Background="#FFD32F2F"
+                                                Foreground="White"
+                                                BorderBrush="#FFB71C1C"
+                                                BorderThickness="2"
+                                                Command="{Binding DataContext.CancelReservationCommand, RelativeSource={RelativeSource AncestorType=Page}}" 
+                                                CommandParameter="{Binding}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Image Source="pack://application:,,,/Resources/Icons/cancel.png" Width="16" Height="16" Margin="0,0,8,0"/>
+                                                <TextBlock Text="Otkaži rezervaciju" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Završene rezervacije -->
+                <ItemsControl ItemsSource="{Binding FinishedReservations}" 
+                              Visibility="{Binding IsFinishedReservationsVisible}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderBrush="{StaticResource PinkAccent}" 
+                                    BorderThickness="2" 
+                                    Margin="5" 
+                                    Padding="15"
+                                    Background="{StaticResource LightPink}">
+                                <DockPanel>
+                                    <Image Width="140" 
+                                           Height="100" 
+                                           Source="{Binding Accommodation.Images[0].PackUri}" 
+                                           Margin="0,0,15,0"/>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Accommodation.Name}" 
+                                                   FontWeight="Bold" 
+                                                   FontSize="18"
+                                                   Foreground="{StaticResource DarkPink}"
+                                                   Margin="0,0,0,8"/>
+
+                                        <StackPanel Orientation="Horizontal" Margin="0,3">
+                                            <Image Source="pack://application:,,,/Resources/Icons/home.png" Width="16" Height="16" Margin="0,0,6,0"/>
+                                            <TextBlock Text="Tip:" FontWeight="Bold" Margin="0,0,5,0" FontSize="14"/>
+                                            <TextBlock Text="{Binding Accommodation.Type}" FontSize="14"/>
+                                        </StackPanel>
+
+                                        <StackPanel Orientation="Horizontal" Margin="0,3">
+                                            <Image Source="pack://application:,,,/Resources/Icons/location.png" Width="16" Height="16" Margin="0,0,6,0"/>
+                                            <TextBlock Text="Lokacija:" FontWeight="Bold" Margin="0,0,5,0" FontSize="14"/>
+                                            <TextBlock FontSize="14">
+                                                <Run Text="{Binding Accommodation.Location.City}"/><Run Text=", "/><Run Text="{Binding Accommodation.Location.Country}"/>
+                                            </TextBlock>
+                                        </StackPanel>
+
+                                        <StackPanel Orientation="Horizontal" Margin="0,3">
+                                            <Image Source="pack://application:,,,/Resources/Icons/calendar.png" Width="16" Height="16" Margin="0,0,6,0"/>
+                                            <TextBlock Text="Početak:" FontWeight="Bold" Margin="0,0,5,0" FontSize="14"/>
+                                            <TextBlock Text="{Binding StartDate, StringFormat=dd-MM-yyyy}" FontSize="14"/>
+                                        </StackPanel>
+
+                                        <StackPanel Orientation="Horizontal" Margin="0,3">
+                                            <Image Source="pack://application:,,,/Resources/Icons/calendar.png" Width="16" Height="16" Margin="0,0,6,0"/>
+                                            <TextBlock Text="Kraj:" FontWeight="Bold" Margin="0,0,5,0" FontSize="14"/>
+                                            <TextBlock Text="{Binding EndDate, StringFormat=dd-MM-yyyy}" FontSize="14"/>
+                                        </StackPanel>
+
+                                        <Button Padding="8,5" 
+                                                Margin="0,10,0,0" 
+                                                Background="{StaticResource MediumPink}"
+                                                Foreground="White"
+                                                BorderBrush="{StaticResource DarkPink}"
+                                                Command="{Binding DataContext.RateCommand, RelativeSource={RelativeSource AncestorType=Page}}" 
+                                                CommandParameter="{Binding}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Image Source="pack://application:,,,/Resources/Icons/rating.png" Width="16" Height="16" Margin="0,0,6,0"/>
+                                                <TextBlock Text="Oceni smeštaj i vlasnika" FontSize="16"/>
+                                            </StackPanel>
+                                        </Button>
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Zahtevi za pomeranje rezervacije -->
+                <ItemsControl ItemsSource="{Binding ChangeRequests}" 
+                              Visibility="{Binding IsChangeRequestsVisible}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderBrush="{StaticResource PinkAccent}" 
+                                    BorderThickness="2" 
+                                    Margin="5" 
+                                    Padding="15"
+                                    Background="{StaticResource LightPink}">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Reservation.Accommodation.Name}" 
+                                               FontWeight="Bold" 
+                                               FontSize="18"
+                                               Foreground="{StaticResource DarkPink}"
+                                               Margin="0,0,0,10"/>
+
+                                    <StackPanel Orientation="Horizontal" Margin="0,5">
+                                        <Image Source="pack://application:,,,/Resources/Icons/calendar.png" Width="16" Height="16" Margin="0,0,6,0"/>
+                                        <TextBlock Text="Stari datumi:" FontWeight="Bold" Margin="0,0,5,0" FontSize="14"/>
+                                        <TextBlock Text="{Binding OldStartDate, StringFormat=dd-MM-yyyy}" FontSize="14"/>
+                                        <TextBlock Text=" - " FontSize="14"/>
+                                        <TextBlock Text="{Binding OldEndDate, StringFormat=dd-MM-yyyy}" FontSize="14"/>
+                                    </StackPanel>
+
+                                    <StackPanel Orientation="Horizontal" Margin="0,5">
+                                        <Image Source="pack://application:,,,/Resources/Icons/calendar.png" Width="16" Height="16" Margin="0,0,6,0"/>
+                                        <TextBlock Text="Novi datumi:" FontWeight="Bold" Margin="0,0,5,0" FontSize="14"/>
+                                        <TextBlock Text="{Binding NewStartDate, StringFormat=dd-MM-yyyy}" FontSize="14"/>
+                                        <TextBlock Text=" - " FontSize="14"/>
+                                        <TextBlock Text="{Binding NewEndDate, StringFormat=dd-MM-yyyy}" FontSize="14"/>
+                                    </StackPanel>
+
+                                    <StackPanel Orientation="Horizontal" Margin="0,5">
+                                        <Image Source="pack://application:,,,/Resources/Icons/info.png" Width="16" Height="16" Margin="0,0,6,0"/>
+                                        <TextBlock Text="Status:" FontWeight="Bold" Margin="0,0,5,0" FontSize="14"/>
+                                        <TextBlock Text="{Binding Status}" FontSize="14"/>
+                                    </StackPanel>
+
+                                    <StackPanel Orientation="Horizontal" Margin="0,5">
+                                        <Image Source="pack://application:,,,/Resources/Icons/comments.png" Width="16" Height="16" Margin="0,0,6,0"/>
+                                        <TextBlock Text="Komentar vlasnika:" FontWeight="Bold" Margin="0,0,5,0" FontSize="14"/>
+                                        <TextBlock Text="{Binding OwnerComment}" FontSize="14" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- PIE CHART na desnoj strani -->
+        <Border Grid.Column="1" 
+                BorderBrush="{StaticResource PinkAccent}" 
+                BorderThickness="2" 
+                Margin="10,80,10,10" 
+                Padding="15"
+                Background="{StaticResource LightPink}">
+            <StackPanel>
+                <TextBlock Text="Statistike rezervacija" 
+                           FontSize="16" 
+                           FontWeight="Bold" 
+                           HorizontalAlignment="Center"
+                           Foreground="{StaticResource DarkPink}"
+                           Margin="0,0,0,15"/>
+
+                <oxy:PlotView Model="{Binding PieChartModel}" 
+                              Height="200" 
+                              Width="250"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Dialog za ocenjivanje -->
+        <Border Name="DialogOverlay" 
+                Grid.ColumnSpan="2"
+                Background="#80000000" 
+                Visibility="{Binding IsRatingDialogVisibleVis}"
+                MouseDown="DialogOverlay_MouseDown">
+            <Border Background="White"
+                    BorderBrush="{StaticResource DarkPink}"
+                    BorderThickness="3"
+                    CornerRadius="10"
+                    Width="500"
+                    Height="400"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+                <StackPanel Margin="20">
+                    <TextBlock Text="Ocenjivanje smeštaja" 
+                               FontSize="18" 
+                               FontWeight="Bold" 
+                               HorizontalAlignment="Center"
+                               Foreground="{StaticResource DarkPink}"
+                               Margin="0,0,0,20"/>
+
+                    <TextBlock Text="Ocenjivanje nije dostupno za ovu rezervaciju" 
+                               FontSize="14" 
+                               HorizontalAlignment="Center"
+                               Margin="0,0,0,10"/>
+
+                    <TextBlock Text="(isteklo vreme od 5 dana ili već ocenjena)" 
+                               FontSize="12" 
+                               HorizontalAlignment="Center"
+                               Foreground="Gray"
+                               Margin="0,0,0,30"/>
+
+                    <Button Content="U redu" 
+                            Width="100"
+                            Height="35"
+                            Background="{StaticResource MediumPink}"
+                            Foreground="White"
+                            BorderBrush="{StaticResource DarkPink}"
+                            BorderThickness="2"
+                            Command="{Binding CloseRatingDialogCommand}"
+                            HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+        </Border>
+
+        <!-- Dialog za PDF izveštaje -->
+        <Border Grid.ColumnSpan="2"
+                Background="#80000000" 
+                Visibility="{Binding IsReportDialogVisibleVis}"
+                MouseDown="ReportDialogOverlay_MouseDown">
+            <Border Background="White"
+                    BorderBrush="{StaticResource DarkPink}"
+                    BorderThickness="3"
+                    CornerRadius="15"
+                    Width="500"
+                    Height="450"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+                <StackPanel Margin="30">
+
+                    <!-- Naslov sa PDF ikonom -->
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,25">
+                        <Image Source="pack://application:,,,/Resources/Icons/pdf.png" Width="32" Height="32" Margin="0,0,10,0"/>
+                        <TextBlock Text="GENERISANJE PDF IZVEŠTAJA" 
+                                   FontSize="18" 
+                                   FontWeight="Bold" 
+                                   VerticalAlignment="Center"
+                                   Foreground="{StaticResource DarkPink}"/>
+                    </StackPanel>
+
+                    <TextBlock Text="Izaberite tip izveštaja koji želite da generišete:" 
+                               FontSize="14" 
+                               HorizontalAlignment="Center"
+                               Margin="0,0,0,30"
+                               TextWrapping="Wrap"/>
+
+                    <!-- Dugme za zakazane rezervacije -->
+                    <Button Padding="20,15" 
+                            Margin="0,10"
+                            FontSize="14"
+                            FontWeight="Bold"
+                            Background="{StaticResource MediumPink}"
+                            Foreground="White"
+                            BorderBrush="{StaticResource DarkPink}"
+                            BorderThickness="2"
+                            Command="{Binding GenerateScheduledReportCommand}">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <Image Source="pack://application:,,,/Resources/Icons/calendar.png" Width="20" Height="20" Margin="0,0,10,0"/>
+                            <TextBlock Text="Izveštaj o zakazanim rezervacijama" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Dugme za otkazane rezervacije -->
+                    <Button Padding="20,15" 
+                            Margin="0,10"
+                            FontSize="14"
+                            FontWeight="Bold"
+                            Background="#FFD32F2F"
+                            Foreground="White"
+                            BorderBrush="#FFB71C1C"
+                            BorderThickness="2"
+                            Command="{Binding GenerateCancelledReportCommand}">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <Image Source="pack://application:,,,/Resources/Icons/cancel.png" Width="20" Height="20" Margin="0,0,10,0"/>
+                            <TextBlock Text="Izveštaj o otkazanim rezervacijama" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Dodatne informacije -->
+                    <TextBlock Text="• Zakazane rezervacije uključuju sve aktivne i završene rezervacije gosta&#10;• Otkazane rezervacije gosta&#10;" 
+                               FontSize="11" 
+                               Foreground="Gray"
+                               Margin="0,20,0,20"
+                               TextWrapping="Wrap"/>
+
+                    <!-- Dugme za zatvaranje -->
+                    <Button Content="Otkaži" 
+                            Width="120"
+                            Height="35"
+                            Margin="0,10,0,0"
+                            Background="LightGray"
+                            Foreground="Black"
+                            BorderBrush="Gray"
+                            BorderThickness="1"
+                            Command="{Binding CloseReportDialogCommand}"
+                            HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+        </Border>
+    </Grid>
+</Page>

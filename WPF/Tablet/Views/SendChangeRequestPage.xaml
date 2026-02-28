@@ -1,0 +1,246 @@
+﻿<Page x:Class="BookingApp.WPF.Tablet.Views.SendChangeRequestPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Zahtev za pomeranje rezervacije">
+
+    <Page.Resources>
+        <!-- Pink gradient brushes -->
+        <LinearGradientBrush x:Key="PinkGradientBackground" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#FFE5F3F7" Offset="0"/>
+            <GradientStop Color="#FFF8E8EA" Offset="1"/>
+        </LinearGradientBrush>
+
+        <LinearGradientBrush x:Key="CardGradient" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#FFFFFFFF" Offset="0"/>
+            <GradientStop Color="#FFFDF2F4" Offset="1"/>
+        </LinearGradientBrush>
+
+        <SolidColorBrush x:Key="DarkPink" Color="#8B2635"/>
+        <SolidColorBrush x:Key="MediumPink" Color="#B83A4A"/>
+        <SolidColorBrush x:Key="LightPink" Color="#E8B4CB"/>
+        <SolidColorBrush x:Key="TextPink" Color="#6B2C3C"/>
+        <SolidColorBrush x:Key="AccentPink" Color="#E91E63"/>
+        <SolidColorBrush x:Key="SoftPink" Color="#F8BBD9"/>
+
+        <!-- Button Style -->
+        <Style x:Key="PinkButtonStyle" TargetType="Button">
+            <Setter Property="Background">
+                <Setter.Value>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#E91E63" Offset="0"/>
+                        <GradientStop Color="#C2185B" Offset="1"/>
+                    </LinearGradientBrush>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="#AD1457"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="20,12"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="12">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background">
+                                    <Setter.Value>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                            <GradientStop Color="#F06292" Offset="0"/>
+                                            <GradientStop Color="#E91E63" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- DatePicker Style -->
+        <Style x:Key="PinkDatePickerStyle" TargetType="DatePicker">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="{StaticResource AccentPink}"/>
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="Padding" Value="8"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="Height" Value="40"/>
+        </Style>
+    </Page.Resources>
+
+    <Grid Background="{StaticResource PinkGradientBackground}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Main Container -->
+        <Border Background="{StaticResource CardGradient}"
+                BorderBrush="{StaticResource DarkPink}"
+                BorderThickness="3"
+                CornerRadius="25"
+                Margin="60"
+                Padding="40"
+                VerticalAlignment="Center"
+                HorizontalAlignment="Center"
+                MinWidth="500"
+                MaxWidth="700">
+
+            <StackPanel>
+                <!-- Header -->
+                <TextBlock Text="POMERANJE DATUMA REZERVACIJE" 
+                           HorizontalAlignment="Center"
+                           FontSize="24" 
+                           FontWeight="Bold" 
+                           Foreground="{StaticResource DarkPink}"
+                           Margin="0,0,0,30"/>
+
+                <!-- Reservation Info -->
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
+                    <Image Source="pack://application:,,,/Resources/Icons/home.png" 
+                           Width="20" Height="20" 
+                           Margin="0,0,8,0"/>
+                    <TextBlock Text="Rezervacija: " 
+                               FontWeight="Bold" 
+                               FontSize="16" 
+                               Foreground="{StaticResource DarkPink}"/>
+                    <TextBlock Text="{Binding AccommodationName}" 
+                               FontSize="16" 
+                               Foreground="{StaticResource TextPink}"/>
+                </StackPanel>
+
+                <!-- Old Dates -->
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
+                    <Image Source="pack://application:,,,/Resources/Icons/calendar.png" 
+                           Width="20" Height="20" 
+                           Margin="0,0,8,0"/>
+                    <TextBlock Text="Stari datumi: " 
+                               FontWeight="Bold" 
+                               FontSize="16" 
+                               Foreground="{StaticResource DarkPink}"/>
+                    <TextBlock Text="{Binding OldDates}" 
+                               FontSize="16" 
+                               Foreground="{StaticResource TextPink}"/>
+                </StackPanel>
+
+                <!-- New Dates Section -->
+                <Border Background="{StaticResource SoftPink}"
+                        CornerRadius="15"
+                        Padding="20"
+                        Margin="0,0,0,25">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
+                            <Image Source="pack://application:,,,/Resources/Icons/calendar.png" 
+                                   Width="20" Height="20" 
+                                   Margin="0,0,8,0"/>
+                            <TextBlock Text="Novi datumi:" 
+                                       FontWeight="Bold" 
+                                       FontSize="16" 
+                                       Foreground="{StaticResource DarkPink}"/>
+                        </StackPanel>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="20"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                    <Image Source="pack://application:,,,/Resources/Icons/calendar.png" 
+                                           Width="16" Height="16" 
+                                           Margin="0,0,6,0"/>
+                                    <TextBlock Text="Početni datum:" 
+                                               FontSize="14" 
+                                               FontWeight="Bold"
+                                               Foreground="{StaticResource MediumPink}"/>
+                                </StackPanel>
+                                <DatePicker SelectedDate="{Binding NewStartDate, Mode=TwoWay}" 
+                                           Style="{StaticResource PinkDatePickerStyle}"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                    <Image Source="pack://application:,,,/Resources/Icons/calendar.png" 
+                                           Width="16" Height="16" 
+                                           Margin="0,0,6,0"/>
+                                    <TextBlock Text="Krajnji datum:" 
+                                               FontSize="14" 
+                                               FontWeight="Bold"
+                                               Foreground="{StaticResource MediumPink}"/>
+                                </StackPanel>
+                                <DatePicker SelectedDate="{Binding NewEndDate, Mode=TwoWay}" 
+                                           Style="{StaticResource PinkDatePickerStyle}"/>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Send Request Button -->
+                <Button Content=" POŠALJI ZAHTEV"
+                        Style="{StaticResource PinkButtonStyle}"
+                        HorizontalAlignment="Center"
+                        MinWidth="200"
+                        Command="{Binding SendRequestCommand}"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Success Dialog Frame - Improved sizing and visibility -->
+        <Border x:Name="SuccessDialog" 
+                Grid.Row="0"
+                Visibility="Collapsed"
+                Background="#99000000"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Stretch">
+            <Viewbox MaxWidth="450" MaxHeight="280" 
+                     HorizontalAlignment="Center" 
+                     VerticalAlignment="Center"
+                     Stretch="Uniform">
+                <Border Background="{StaticResource CardGradient}" 
+                        BorderBrush="{StaticResource DarkPink}" 
+                        BorderThickness="3"
+                        CornerRadius="20"
+                        Width="400" 
+                        Height="250"
+                        Margin="20">
+                    <StackPanel VerticalAlignment="Center" 
+                               HorizontalAlignment="Center" 
+                               Margin="40,30">
+                        <!-- Success Icon -->
+                        <Image Source="pack://application:,,,/Resources/Icons/calendar.png" 
+                               Width="60" Height="60" 
+                               Stretch="Uniform"
+                               Margin="0,0,0,20"/>
+
+                        <!-- Success Message -->
+                        <TextBlock Text="Zahtev je poslat!"
+                                   FontSize="20" 
+                                   FontWeight="Bold"
+                                   Foreground="{StaticResource DarkPink}"
+                                   HorizontalAlignment="Center"
+                                   TextAlignment="Center"
+                                   Margin="0,0,0,25"/>
+
+                        <!-- OK Button - Made larger and more visible -->
+                        <Button Content="U redu"
+                                Style="{StaticResource PinkButtonStyle}"
+                                Width="140" 
+                                Height="45"
+                                FontSize="16"
+                                Click="OkButton_Click"
+                                HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+            </Viewbox>
+        </Border>
+    </Grid>
+</Page>

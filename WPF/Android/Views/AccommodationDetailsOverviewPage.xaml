@@ -1,0 +1,96 @@
+﻿<Page x:Class="BookingApp.WPF.Android.Views.AccommodationDetailsOverviewPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Detalji smeštaja"
+      Background="White">
+
+    <DockPanel Margin="8">
+        <!-- Naslov sa dugmetom za povratak -->
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+            <TextBlock Text="Detalji smeštaja" FontSize="16" FontWeight="Bold" 
+                       Foreground="DarkSlateGray" VerticalAlignment="Center"/>
+        </DockPanel>
+
+        <!-- Dugme za statistiku -->
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <Button Content="📊 Statistika o smeštaju" 
+                    Command="{Binding ViewStatisticsCommand}"
+                    Padding="12,8" 
+                    Background="LightBlue"
+                    FontWeight="Bold"
+                    HorizontalAlignment="Left"
+                    BorderBrush="DarkBlue"
+                    BorderThickness="1"/>
+        </DockPanel>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <!-- Velika slika sa strelicama -->
+                <Border BorderThickness="1" BorderBrush="LightGray" Margin="4" Padding="6">
+                    <DockPanel>
+                        <TextBlock Text="{Binding Accommodation.Name}" 
+                                   FontWeight="Bold" FontSize="18" 
+                                   Foreground="DarkBlue" 
+                                   HorizontalAlignment="Center"
+                                   DockPanel.Dock="Top" Margin="0,0,0,8"/>
+
+                        <Grid Height="300" Margin="0,0,0,16">
+                            <Image Stretch="UniformToFill" Source="{Binding Accommodation.CurrentImage.PackUri}" />
+                            <Button Content="⟨" FontSize="16" Width="30" Height="30" 
+                                    VerticalAlignment="Center" HorizontalAlignment="Left"
+                                    Command="{Binding PreviousImageCommand}" Margin="8,0,0,0"/>
+                            <Button Content="⟩" FontSize="16" Width="30" Height="30" 
+                                    VerticalAlignment="Center" HorizontalAlignment="Right"
+                                    Command="{Binding NextImageCommand}" Margin="0,0,8,0"/>
+                        </Grid>
+                    </DockPanel>
+                </Border>
+
+                <!-- Detalji smeštaja -->
+                <Border BorderThickness="1" BorderBrush="LightGray" Margin="4" Padding="12">
+                    <StackPanel>
+                        <TextBlock Text="Informacije o smeštaju" 
+                                   FontWeight="Bold" FontSize="14" 
+                                   Foreground="DarkSlateGray" Margin="0,0,0,8"/>
+
+                        <!-- Lokacija -->
+                        <StackPanel Orientation="Horizontal" Margin="0,4">
+                            <Image Source="pack://application:,,,/Resources/Icons/location.png" 
+                                   Width="16" Height="16" Margin="0,0,6,0"/>
+                            <TextBlock Text="Lokacija:" FontSize="13" FontWeight="Bold" Margin="0,0,6,0"/>
+                            <TextBlock Text="{Binding Accommodation.Location.City, TargetNullValue='Nepoznat grad'}" 
+                                       FontSize="13"/>
+                            <TextBlock Text=", " FontSize="13"/>
+                            <TextBlock Text="{Binding Accommodation.Location.Country, TargetNullValue='Nepoznata država'}" 
+                                       FontSize="13"/>
+                        </StackPanel>
+
+                        <!-- Tip smeštaja -->
+                        <StackPanel Orientation="Horizontal" Margin="0,4">
+                            <Image Source="pack://application:,,,/Resources/Icons/home.png" 
+                                   Width="16" Height="16" Margin="0,0,6,0"/>
+                            <TextBlock Text="Tip smeštaja:" FontSize="13" FontWeight="Bold" Margin="0,0,6,0"/>
+                            <TextBlock Text="{Binding Accommodation.Type}" FontSize="13"/>
+                        </StackPanel>
+
+                        <!-- Max gostiju -->
+                        <StackPanel Orientation="Horizontal" Margin="0,4">
+                            <Image Source="pack://application:,,,/Resources/Icons/guest.png" 
+                                   Width="16" Height="16" Margin="0,0,6,0"/>
+                            <TextBlock Text="Max gostiju: " FontWeight="Bold" FontSize="13"/>
+                            <TextBlock Text="{Binding Accommodation.MaxGuests}" FontSize="13"/>
+                        </StackPanel>
+
+                        <!-- Min dana -->
+                        <StackPanel Orientation="Horizontal" Margin="0,4">
+                            <Image Source="pack://application:,,,/Resources/Icons/calendar.png" 
+                                   Width="16" Height="16" Margin="0,0,6,0"/>
+                            <TextBlock Text="Min dana: " FontWeight="Bold" FontSize="13"/>
+                            <TextBlock Text="{Binding Accommodation.MinReservationDays}" FontSize="13"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Page>

@@ -1,0 +1,147 @@
+﻿<Page x:Class="BookingApp.WPF.Android.Views.NotificationsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Obaveštenja"
+      Background="White">
+
+    <Grid Margin="15">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header sa ikonom i naslovom -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,20">
+            <Image Source="pack://application:,,,/Resources/Icons/bell.png" Width="26" Height="26" Margin="0,0,8,0"/>
+            <TextBlock Text="Obaveštenja" FontSize="18" FontWeight="Bold" VerticalAlignment="Center"/>
+            <TextBlock Text="{Binding NotificationCount, StringFormat='({0})'}" 
+                       FontSize="16" FontWeight="Bold" 
+                       Foreground="Red" VerticalAlignment="Center" Margin="5,0,0,0"/>
+        </StackPanel>
+
+        <!-- Lista obaveštenja -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding Notifications}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Margin="0,5" Padding="15" CornerRadius="8" BorderThickness="1">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="LightYellow"/>
+                                    <Setter Property="BorderBrush" Value="Orange"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Type}" Value="NEW_FORUM">
+                                            <Setter Property="Background" Value="LightBlue"/>
+                                            <Setter Property="BorderBrush" Value="DodgerBlue"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <!-- Naslov obaveštenja -->
+                                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+                                    <Image Width="16" Height="16" Margin="0,0,6,0">
+                                        <Image.Style>
+                                            <Style TargetType="Image">
+                                                <Setter Property="Source" Value="pack://application:,,,/Resources/Icons/rating.png"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Type}" Value="NEW_FORUM">
+                                                        <Setter Property="Source" Value="pack://application:,,,/Resources/Icons/comments.png"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Image.Style>
+                                    </Image>
+
+                                    <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="14">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="DarkOrange"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Type}" Value="NEW_FORUM">
+                                                        <Setter Property="Foreground" Value="DodgerBlue"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
+
+                                <!-- Poruka -->
+                                <TextBlock Grid.Row="1" 
+                                           Text="{Binding Message}" 
+                                           FontSize="13" 
+                                           TextWrapping="Wrap"
+                                           Margin="0,0,0,10"
+                                           LineHeight="18"/>
+
+                                <!-- Datum -->
+                                <TextBlock Grid.Row="2" 
+                                           Text="{Binding Date, StringFormat='dd.MM.yyyy HH:mm'}" 
+                                           FontSize="11" 
+                                           Foreground="Gray"
+                                           Margin="0,0,0,10"/>
+
+                                <!-- Dugmad -->
+                                <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <!-- Dugme za ocenjivanje - pokaži samo ako je RATING_REMINDER -->
+                                    <Button Name="RatingButton"
+                                            Content="Oceni gosta sada" 
+                                            Background="Orange" 
+                                            Foreground="White" 
+                                            BorderThickness="0" 
+                                            Height="35" 
+                                            FontWeight="Bold"
+                                            Margin="0,0,10,0"
+                                            Command="{Binding DataContext.OpenRatingCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding RelatedReservation}">
+                                        <Button.Style>
+                                            <Style TargetType="Button">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Type}" Value="RATING_REMINDER">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+
+                                    <!-- Dugme za forum - pokaži samo ako je NEW_FORUM -->
+                                    <Button Name="ForumButton"
+                                            Content="Otvori forum" 
+                                            Background="DodgerBlue" 
+                                            Foreground="White" 
+                                            BorderThickness="0" 
+                                            Height="35" 
+                                            FontWeight="Bold"
+                                            Command="{Binding DataContext.OpenForumCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding RelatedForum}">
+                                        <Button.Style>
+                                            <Style TargetType="Button">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Type}" Value="NEW_FORUM">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </Grid>
+</Page>
